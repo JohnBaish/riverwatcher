@@ -14,18 +14,40 @@ export const lastPart = (id: unknown): string => String(id).split('/').pop() ?? 
 
 export const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 
-/** The body of a GET request, tried up to `tries` times (waiting 5, 10, 15 seconds …).
+/** How long to wait before try `i + 1` (in ms). Usually 5, 10, 15 seconds …; but when the
+ *  server says "too many requests" (HTTP 429, November 23rd 2026) a minute, then two, or as
+ *  long as it asks for in Retry-After (seconds or a date), never more than `slowCapMs`. */
+export function retryWait(i: number, status: number | null, retryAfter: string | null, slowCapMs = 120_000, now = Date.now()): number {
+  if (status !== 429) return 5000 * i
+  let ms = 60_000 * i
+  if (retryAfter) {
+    const secs = Number(retryAfter)
+    const asked = Number.isFinite(secs) ? secs * 1000 : Date.parse(retryAfter) - now
+    if (Number.isFinite(asked) && asked > 0) ms = asked
+  }
+  return Math.min(Math.max(ms, 5000), slowCapMs)
+}
+
+/** The body of a GET request, tried up to `tries` times (see retryWait for the waits).
  *  A 404 isn't tried again: it gives null. */
-export async function getText(url: string, tries = 4, timeoutMs = 120_000): Promise<string | null> {
+export async function getText(url: string, tries = 4, timeoutMs = 120_000, slowCapMs = 120_000): Promise<string | null> {
   for (let i = 1; ; i++) {
+    let status: number | null = null
+    let retryAfter: string | null = null
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
       if (r.status === 404) return null
-      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      if (!r.ok) {
+        status = r.status
+        retryAfter = r.headers.get('retry-after')
+        throw new Error(`HTTP ${r.status}`)
+      }
       return await r.text()
     } catch (e) {
       if (i >= tries) throw new Error(`${url}: ${(e as Error).message}`)
-      await sleep(5000 * i)
+      const wait = retryWait(i, status, retryAfter, slowCapMs)
+      if (status === 429) console.log(`::warning::The Environment Agency asked us to slow down (HTTP 429); trying again in ${Math.round(wait / 1000)} seconds.`)
+      await sleep(wait)
     }
   }
 }

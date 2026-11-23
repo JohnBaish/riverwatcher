@@ -7,6 +7,7 @@
 
 import { agreement, behaveLikeRivers, type DayLevels } from './lib/heldCheck.ts'
 import { existsSync, readFileSync } from 'node:fs'
+import { getText, retryWait } from './lib/ea.ts'
 import {
   dropNearDuplicates, heldReason, isBackup, isLake, namesAgree, navigationHeads, riverKey, riverMeasure, shownName, tidyName, type Station,
 } from './lib/gauges.ts'
@@ -346,6 +347,36 @@ if (existsSync(listFile)) {
     [...behaveLikeRivers(gs, hs, days)], ['mill'])
   eq('agreement measured', [agreement(gs, hs, days).get('mill'), agreement(gs, hs, days).get('pond')!.toFixed(2)], [1, '0.33'])
   eq('too few neighbours: not measured', agreement(gs.slice(2), hs, days).has('mill'), false)
+}
+
+// Waiting before trying again (November 23rd 2026: the EA answered "HTTP 429", too many
+// requests, four times in 30 seconds).
+{
+  eq('ordinary failure: 5, 10, 15 seconds', [1, 2, 3].map((i) => retryWait(i, 503, null)), [5000, 10000, 15000])
+  eq('a timeout (no status): the same', retryWait(2, null, null), 10000)
+  eq('429: a minute, then two, then two', [1, 2, 3].map((i) => retryWait(i, 429, null)), [60000, 120000, 120000])
+  eq('429 with Retry-After in seconds', retryWait(1, 429, '30'), 30000)
+  eq('429 with Retry-After as a date', retryWait(1, 429, new Date(1_000_000 + 45_000).toUTCString(), 120_000, 1_000_000), 45000)
+  eq('429 asking for too long: capped', retryWait(1, 429, '3600'), 120000)
+  eq('429 with nonsense Retry-After: a minute', retryWait(1, 429, 'soon'), 60000)
+  eq('the day file\'s cap of 15 seconds', [1, 2, 3].map((i) => retryWait(i, 429, null, 15_000)), [15000, 15000, 15000])
+  // A real request: a server that says 429 twice, then answers.
+  const { createServer } = await import('node:http')
+  let calls = 0
+  const server = createServer((_q, res) => {
+    calls++
+    if (calls <= 2) { res.writeHead(429, { 'Retry-After': '0' }); res.end() } else { res.writeHead(200); res.end('ok') }
+  })
+  await new Promise<void>((ok) => server.listen(0, ok))
+  const port = (server.address() as { port: number }).port
+  const t0 = Date.now()
+  const body = await getText(`http://127.0.0.1:${port}/`, 4, 5000, 50)
+  eq('429 twice, then the page', [body, calls], ['ok', 3])
+  check('waits kept short by the cap', Date.now() - t0 < 2000)
+  calls = -10
+  const failed = await getText(`http://127.0.0.1:${port}/`, 3, 5000, 50).then(() => 'answered', (e: Error) => e.message)
+  check('429 every time: fails after its tries', failed.endsWith('HTTP 429') && calls === -7, failed)
+  server.close()
 }
 
 console.log(`${passed} passed${failures.length ? `, ${failures.length} failed:` : '.'}`)

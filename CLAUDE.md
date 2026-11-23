@@ -94,6 +94,22 @@ Scope (decided by John):
 
 ## Log
 
+### 2026-11-23 — the collector waits longer when the EA says "slow down" (branch `claude/wonderful-ptolemy-5ai6c2`, not merged)
+
+**What happened:** the 8.10am Collect run failed in 50 seconds: the EA answered the latest-readings
+request (`/data/readings?latest`) with "HTTP 429" (too many requests) four times in about 30
+seconds. The first 429 since the collector started; the 9.10am run worked, so one hour was lost.
+Likely the EA briefly limiting GitHub's shared computers (not confirmed). **John:** yes to waiting
+longer. **What:** `retryWait` in `scripts/lib/ea.ts`: after a 429, a minute, then two, then two
+(or what the EA's Retry-After asks, never more than two minutes), with a yellow warning line each
+time; other failures keep 5, 10, 15 seconds. A run that meets a 429 now takes up to about five
+minutes before failing. The day-file pages cap the wait at 15 seconds (`getText`'s new
+`slowCapMs`), so their timing within the workflow's 30 minutes is unchanged. **Verified:**
+`npm run check` 129 + 140 (11 new: the waits, Retry-After as seconds or a date, the cap, and a
+real local server answering 429 twice then the page, and 429 every time), `tsc -b`, lint, build;
+a real collector run here against the EA on a copy of the data: exit 0, every gauge.
+**Couldn't check:** a real 429 from the EA.
+
 ### 2026-11-17 — the levels keep updating when the EA's flood list is down (straight to `main`, at John's word)
 
 **What happened:** the 6.10pm Collect run (run 44144952018) failed: the EA's flood-warnings list

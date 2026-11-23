@@ -116,12 +116,12 @@ type DayFile = { date: string; made: string; from: string[]; gauges: Record<stri
 const yFile = join(daysDir, `${yesterday}.json`)
 const yDay = readJson<DayFile | null>(yFile, null)
 if (!yDay?.from.includes('collector')) {
-  // Each page is tried up to four times (waits of 5, 10 and 15 seconds; at most about 8½
-  // minutes, so a page started just before DAY_FILE_MINUTES still ends inside the workflow's
-  // 30); if one still fails, the day file waits for the next hour's run and this run
-  // finishes normally.
+  // Each page is tried up to four times (waits of 5, 10 and 15 seconds, and no more than 15
+  // even when the EA asks us to slow down; at most about 8½ minutes, so a page started just
+  // before DAY_FILE_MINUTES still ends inside the workflow's 30); if one still fails, the day
+  // file waits for the next hour's run and this run finishes normally.
   const { rows, pages, finished, stopped } = await fetchDayRows(
-    (offset) => getText(`${FM}/data/readings.csv?parameter=level&startdate=${yesterday}&enddate=${yesterday}&_limit=${PAGE_ROWS}&_offset=${offset}`, 4),
+    (offset) => getText(`${FM}/data/readings.csv?parameter=level&startdate=${yesterday}&enddate=${yesterday}&_limit=${PAGE_ROWS}&_offset=${offset}`, 4, 120_000, 15_000),
     parseCsv, PAGE_ROWS, () => (Date.now() - started) / 60000 < DAY_FILE_MINUTES, () => sleep(500))
   log.dayFile = { date: yesterday, pages, rows: rows.length, finished, ...(stopped ? { stopped } : {}) }
   if (!finished) console.log(`::warning::The day file for ${yesterday} isn't finished (${stopped}); the next run will try again.`)
