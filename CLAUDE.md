@@ -94,6 +94,10 @@ Scope (decided by John):
 
 ## Log
 
+### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
+
+A Home Screen icon (`public/apple-touch-icon.png`, drawn from the favicon, John's choice, made in clockwheel's `design/home-icons/`), the short name and a web app manifest (start "/"), so "Add to Home Screen" on an iPhone offers the short name and opens the front page (house style §7; tried first on Trainchecker). Checks and build clean. Not checked: a real iPhone.
+
 ### 2026-11-23 — the collector waits longer when the EA says "slow down" (branch `claude/wonderful-ptolemy-5ai6c2`, merged)
 
 **What happened:** the 8.10am Collect run failed in 50 seconds: the EA answered the latest-readings
