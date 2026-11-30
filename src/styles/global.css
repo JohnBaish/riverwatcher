@@ -73,8 +73,9 @@ body { margin: 0; background: var(--color-bg); }
 
 /* The national views (stage 6; from the stage 5 mock-ups): the heading strip, the gauge
    lists, the area summaries and the chooser. */
-.strip { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3) var(--space-6); margin: var(--space-6) 0 0; }
-.strip h2 { margin: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; }
+.strip { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: nowrap; padding: var(--space-3) var(--space-6); margin: var(--space-6) 0 0; }
+.strip h2 { margin: 0; font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; min-width: 0; overflow-wrap: anywhere; }
+.strip .btn { flex: none; }
 .bar { height: 6px; border-radius: 3px; background: var(--color-accent-300); margin-top: 6px; min-width: 2px; }
 .gauges-table td, .gauges-table th { vertical-align: top; }
 .gauge-list .item { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 0; border-top: 1px solid var(--color-divider); }
@@ -388,6 +389,9 @@ details > summary::before {
 details[open] > summary::before { transform: translateY(2px) rotate(-135deg); }
 details.county-fold > summary::before { color: var(--color-text); margin: 0 0 0 3px; }
 details.county-fold .county-name { font-family: var(--font-heading); font-size: 18px; }
+/* A county only partly in a combined area: a line under its name, starting under it. */
+details.county-fold > summary { flex-wrap: wrap; row-gap: 2px; }
+details.county-fold .county-part { flex-basis: 100%; padding-left: calc(12px + var(--space-3)); font-size: 14px; font-weight: 400; color: var(--color-neutral-700); }
 details.county-fold .county-count { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-700); }
 details.county-fold.sev-2 > summary { border-bottom-color: var(--flood-red); }
 details.county-fold.sev-2 .county-count { color: var(--flood-red); }

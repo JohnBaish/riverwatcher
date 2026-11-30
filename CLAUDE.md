@@ -108,6 +108,22 @@ line and "in …" start under its first word. **Verified:** checks 141 + 178 (ne
 through), `tsc -b`, lint, build; the real collector run here twice on a copy of the data: 30 descriptions fetched, then
 none; the page built from that copy, at 1200px and 390px with touch, light and dark (Central Southern England, England,
 Cumbria, CA12): 28 of 30 with a line, the bar's lines lined up, no errors, no sideways scrolling.
+
+**Then (same branch), counties only partly in a combined area (John, after two mock-ups):** the bar names the whole
+counties first, then "and the parts of Surrey and Buckinghamshire within this combined area" ("in the part(s) of … within
+this combined area" when there are no whole ones); each such county's row has a line under its name: "Only Guildford,
+Surrey Heath and Waverley are in this combined area." / "Only the Aylesbury, Buckingham and Bletchley, and Mid
+Buckinghamshire constituencies are in this combined area." A county is part when some of its gauges are outside the
+area; the line is made at build time from the definition (`partCounties` in `combinations.ts`; each listed council or
+constituency belongs to the county most of its gauges are in, so a stray boundary gauge adds no name), and the county
+rows show even for one county when it's a part. `foldWhere` in `area.ts`. Also the Change button: the strip no longer
+wraps, so a long name ("Central Southern England") goes onto two lines beside Change on a phone. **Verified:** checks
+141 + 180 (new: the bar's wording in five cases; the lines, whole counties none, a stray gauge); the real lines for all
+three areas (Hampshire and Oxfordshire in Berks, N Hants, S Oxon; Hampshire in S Hants, Dorset, IoW; Surrey and
+Buckinghamshire in Central Southern England); the page built from a scratch copy with six made-up alerts (real EA flood
+areas near Guildford, Aylesbury and Hook), at 1200px and 390px with touch, light and dark: the wording, the line starting
+under the name in ordinary weight, Change beside the name, no errors, no sideways scrolling. Found: the Upper River Wey
+alert's middle is nearest a gauge in Hampshire (near Alton), so it goes under Hampshire, not Surrey (the nearest-gauge rule).
 ### November 30th 2026: Central Southern England and "About this combined area" (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John:** a third combined area, **Central Southern England** (his choice of Claude's names; generic, though

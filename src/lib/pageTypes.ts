@@ -26,7 +26,11 @@ export type PageMeta = {
   combinations: Combination[]
 }
 
-export type Combination = { name: string; slug: string; about: string; floodOrder: string[]; refs: string[] }
+export type Combination = {
+  name: string; slug: string; about: string; floodOrder: string[]; refs: string[]
+  /** Counties only partly in it, with the line under their row ("Only … are in this combined area."). */
+  parts: Record<string, string>
+}
 
 export type AreaChoice = { name: string; slug: string; os: string }
 

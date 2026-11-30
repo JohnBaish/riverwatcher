@@ -12,9 +12,9 @@ import {
   changeText, chip, comparisons, figureLine, heldNote, joinsBetween, nearestGauges, readingTime, riverGroups, riverSentence, shortChange, summary, theRiver,
   type Ctx, type Item,
 } from '../src/lib/view.ts'
-import { areaFloods, areaGauges, countyOrder, floodCounties, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, yearsUnusual } from '../src/lib/area.ts'
+import { areaFloods, areaGauges, countyOrder, floodCounties, foldWhere, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, yearsUnusual } from '../src/lib/area.ts'
 import { hashOf, parseHash } from '../src/lib/route.ts'
-import { COMBINATIONS, combinationRefs } from './lib/combinations.ts'
+import { COMBINATIONS, combinationRefs, partCounties } from './lib/combinations.ts'
 import { councilName } from './lib/councils.ts'
 import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
 import { deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
@@ -262,6 +262,23 @@ eq('combination: none without its list', areaGauges(area, 'combination').length,
   eq('a flood warning takes its nearest gauge\'s county', [...floodCounties([{ id: 'x', level: 3, severity: '', area: '', raised: null, changed: null, lat: 51, long: -1.9 }], all4)], [['x', 'Wiltshire']])
   eq('"and" lists', [andList(['Dorset']), andList(['Dorset', 'Wiltshire']), andList(['Dorset', 'Wiltshire', 'Oxfordshire'])], ['Dorset', 'Dorset and Wiltshire', 'Dorset, Wiltshire and Oxfordshire'])
   eq('Central Southern England: the agreed flood order', COMBINATIONS[2].floodOrder, ['Dorset', 'Isle of Wight', 'Hampshire', 'West Sussex', 'Surrey', 'Berkshire', 'Buckinghamshire', 'Oxfordshire', 'Wiltshire'])
+  // Counties only partly in a combined area (John, November 30th 2026).
+  eq('the bar: whole counties, then the parts', [
+    foldWhere(['Dorset', 'Oxfordshire', 'Wiltshire'], ['Surrey', 'Buckinghamshire']),
+    foldWhere(['Dorset'], ['Surrey']), foldWhere([], ['Hampshire', 'Oxfordshire']), foldWhere([], ['Surrey']), foldWhere(['Dorset', 'Wiltshire'], []),
+  ], [
+    'in Dorset, Oxfordshire and Wiltshire, and the parts of Surrey and Buckinghamshire within this combined area',
+    'in Dorset, and the part of Surrey within this combined area', 'in the parts of Hampshire and Oxfordshire within this combined area',
+    'in the part of Surrey within this combined area', 'in Dorset and Wiltshire',
+  ])
+  {
+    const gs = [{ ref: 'a', county: 'Surrey' }, { ref: 'b', county: 'Surrey' }, { ref: 'c', county: 'Surrey' }, { ref: 'd', county: 'Bucks' }, { ref: 'e', county: 'Bucks' }, { ref: 'f', county: 'Dorset' }, { ref: 'x', county: 'Oxon' }, { ref: 'y', county: 'Oxon' }]
+    const cn = { a: 'Guildford', b: 'Waverley', c: 'Elmbridge', d: 'Bucks', e: 'Bucks', f: 'Dorset', x: 'Waverley' }
+    const pc = { a: 'Godalming', b: 'Godalming', c: 'Esher', d: 'Aylesbury', e: 'Wycombe', f: 'West Dorset', x: 'Henley' }
+    const def = { name: 'T', counties: ['Dorset'], councils: ['Guildford', 'Waverley'], constituencies: ['Aylesbury'], about: '', floodOrder: [] }
+    eq('part counties: the line for each, whole counties none, a stray gauge adds no name', partCounties(def, ['a', 'b', 'd', 'f', 'x'], gs, cn, pc),
+      { Surrey: 'Only Guildford and Waverley are in this combined area.', Bucks: 'Only the Aylesbury constituency is in this combined area.', Oxon: 'Only part of Oxon is in this combined area.' })
+  }
   // Each flood area's description under its name (John, November 30th 2026).
   eq('flood area descriptions: tidied, or none', [
     floodAbout('Rivers Lim, Char, Winniford, Simene, Brit, Asker, Mangerton and Bride', 'West Dorset Rivers and Streams'),

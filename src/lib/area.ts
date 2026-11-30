@@ -8,7 +8,7 @@ import type { Flood } from '../../scripts/lib/collect.ts'
 import { capital, milesBetween } from './format.ts'
 import type { PageGauge } from './pageTypes.ts'
 import { heldSteady, isSilent, type Ctx } from './view.ts'
-import { countOf, numberWord } from './words.ts'
+import { andList, countOf, numberWord } from './words.ts'
 
 export type AreaKind = 'county' | 'region' | 'england' | 'combination'
 
@@ -240,4 +240,12 @@ export function countyOrder(counties: string[], all: PageGauge[], regions: strin
   const rank = (c: string) => (fixed ? (fixed.includes(c) ? fixed.indexOf(c) : fixed.length) : 0)
   return [...counties].sort((a, b) => rank(a) - rank(b)
     || (fixed ? a.localeCompare(b) : at.get(a)!.region - at.get(b)!.region || at.get(a)!.long - at.get(b)!.long))
+}
+
+/** Where a folded bar's warnings are (John, November 30th 2026): "in Dorset, Oxfordshire and
+ *  Wiltshire, and the parts of Surrey and Buckinghamshire within this combined area". */
+export function foldWhere(whole: string[], parts: string[]): string {
+  const p = parts.length ? `the part${parts.length > 1 ? 's' : ''} of ${andList(parts)} within this combined area` : ''
+  if (!whole.length) return `in ${p}`
+  return p ? `in ${andList(whole)}, and ${p}` : `in ${andList(whole)}`
 }

@@ -18,7 +18,8 @@ import { Chart, Key } from './Chart.tsx'
 import { ShareButton } from './ShareButton.tsx'
 import { deliver, shareWords, imageName, makeImage } from '../lib/shareImage.ts'
 import { saveChoice } from '../lib/route.ts'
-import { andList, countOf, numberWord } from '../lib/words.ts'
+import { countOf, numberWord } from '../lib/words.ts'
+import { foldWhere } from '../lib/area.ts'
 import type { Flood } from '../../scripts/lib/collect.ts'
 
 const ctx: Ctx = { made: meta.made, date: meta.date }
@@ -102,7 +103,12 @@ export type FloodFold = 'none' | 'alerts' | 'both'
 
 /** Grouping folded flood warnings by county (John, November 30th 2026), in a combined area, a
  *  region or England: each warning's county, the counties in order, and their shown names. */
-export type FloodCounties = { of: Map<string, string>; order: string[]; name: (os: string) => string }
+export type FloodCounties = {
+  of: Map<string, string>; order: string[]; name: (os: string) => string
+  /** A county only partly in a combined area: the line under its row (John, November 30th 2026). */
+  part?: (os: string) => string | undefined
+}
+
 
 /** The flood warnings given (SPEC §7.2); nothing when there are none, unless the EA's list
  *  couldn't be fetched lately, when a line says how old the list is (even with none in it).
@@ -120,17 +126,26 @@ export function FloodList({ floods: near, fold = 'none', counties }: { floods: F
     const groups = counties ? counties.order.map((c) => [c, fs.filter((f) => counties.of.get(f.id) === c)] as const).filter(([, x]) => x.length) : []
     const placed = new Set(groups.flatMap(([, x]) => x))
     const rest = fs.filter((f) => !placed.has(f))
+    const part = (c: string) => counties?.part?.(c)
+    const shown = (c: string) => counties!.name(c)
+    const where = groups.length ? foldWhere(groups.filter(([c]) => !part(c)).map(([c]) => shown(c)), groups.filter(([c]) => part(c)).map(([c]) => shown(c))) : null
+    // A second fold for each county when there's more than one, or when one is only partly in
+    // the combined area, so its "Only … are in this combined area." line is shown.
+    const folds = groups.length > 1 || groups.some(([c]) => part(c))
     return (
       <details className={`flood-fold sev-${level}`}>
         <summary>
           <span className="fold-title">{capital(countOf(fs.length, one))} in force here</span>
-          {groups.length > 0 && <span className="fold-where">in {andList(groups.map(([c]) => counties!.name(c)))}</span>}
+          {where && <span className="fold-where">{where}</span>}
         </summary>
         <div className="flood-fold-list">
-          {groups.length > 1
+          {folds
             ? groups.map(([c, x]) => (
               <details className={`county-fold sev-${level}`} key={c}>
-                <summary><span className="county-name">{counties!.name(c)}</span> <span className="county-count">{countOf(x.length, one)}</span></summary>
+                <summary>
+                  <span className="county-name">{shown(c)}</span> <span className="county-count">{countOf(x.length, one)}</span>
+                  {part(c) && <span className="county-part">{part(c)}</span>}
+                </summary>
                 <div className="flood-fold-list">{x.map((f) => <FloodCard f={f} key={f.id} />)}</div>
               </details>
             ))

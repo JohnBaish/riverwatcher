@@ -329,6 +329,9 @@ its word; each arm checked with the dataviz validator in light and dark.
    *Flood area descriptions (John, November 30th 2026):* under each alert's or warning's name,
    the EA's description of its flood area, on its own, with a capital and a full stop; none
    when it only repeats the name. Looked up once per flood area by the collector.
+   *Counties only partly in a combined area (John, November 30th 2026):* the bar names whole
+   counties first, then "and the parts of Surrey and Buckinghamshire within this combined area";
+   each such county's row says "Only Guildford, Surrey Heath and Waverley are in this combined area."
 
 ## 9. "About these figures" (Agreed, John, November 2nd 2026)
 

@@ -99,7 +99,7 @@ function EndCard({ title, gauges, empty, kind, list, chosen, onSelect, detail }:
   )
 }
 
-function Area({ kind, name, os, refs, floodOrder }: { kind: AreaKind; name: string; os?: string; refs?: string[]; floodOrder?: string[] }) {
+function Area({ kind, name, os, refs, floodOrder, parts }: { kind: AreaKind; name: string; os?: string; refs?: string[]; floodOrder?: string[]; parts?: Record<string, string> }) {
   const narrow = useIsNarrow(720)
   const loaded = useParts(['gauges', 'hours'])
   const [selected, setSelected] = useState<Choice | null>(null)
@@ -125,6 +125,7 @@ function Area({ kind, name, os, refs, floodOrder }: { kind: AreaKind; name: stri
           const counties: FloodCounties | undefined = of ? {
             of, order: countyOrder([...new Set(of.values())], all, meta.regions.map((r) => r.os), floodOrder),
             name: (c) => meta.counties.find((x) => x.os === c)?.name ?? c,
+            part: (c) => parts?.[c],
           } : undefined
           // A county or a combined area lists every gauge; a region or England, the ten
           // highest and lowest.
@@ -221,7 +222,7 @@ export function AreaView({ kind, slug }: { kind: AreaKind; slug?: string }) {
   if (kind === 'england') return <Area kind="england" name="England" />
   if (kind === 'combination') {
     if (!combo) return <NotFound text="There's no combined area with that name in Riverwatcher's list." />
-    return <Area key={combo.slug} kind="combination" name={combo.name} refs={combo.refs} floodOrder={combo.floodOrder} />
+    return <Area key={combo.slug} kind="combination" name={combo.name} refs={combo.refs} floodOrder={combo.floodOrder} parts={combo.parts} />
   }
   if (!a) return <NotFound text={`There's no ${kind} with that name in Riverwatcher's list.`} />
   return <Area key={a.slug} kind={kind} name={a.name} os={a.os} />

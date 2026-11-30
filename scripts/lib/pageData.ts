@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { Flood, LatestLine } from './collect.ts'
-import { COMBINATIONS, combinationRefs } from './combinations.ts'
+import { COMBINATIONS, combinationRefs, partCounties } from './combinations.ts'
 import { LEFT_OUT, type HeldReason } from './gauges.ts'
 import { behaveLikeRivers } from './heldCheck.ts'
 import { dayOfYear, judge, levelsFor, metresOf, percentBelow, sinceYear, TABLE_STEP_DAYS, wordFor, type History, type Word } from './history.ts'
@@ -148,7 +148,7 @@ export function pageData(dir = dataDir()): PageData {
     const inIt = new Set(refs)
     const missing = [...new Set(gauges.filter((g) => inIt.has(g.ref) && g.county && !c.floodOrder.includes(g.county)).map((g) => g.county))]
     if (missing.length) throw new Error(`${c.name}: its floodOrder doesn't name ${missing.join(', ')}`)
-    return { name: c.name, slug: slugOf(c.name), about: c.about, floodOrder: c.floodOrder, refs }
+    return { name: c.name, slug: slugOf(c.name), about: c.about, floodOrder: c.floodOrder, parts: partCounties(c, refs, gauges, councils, constituencies), refs }
   }) : []
   const date = ukDate(latest.made)
 

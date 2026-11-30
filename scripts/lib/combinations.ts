@@ -78,3 +78,41 @@ export function combinationRefs(
   return gauges.filter((g) => (g.county !== null && counties.has(g.county)) || cs.has(councils[g.ref])
     || (constituencies !== null && pcs.has(constituencies[g.ref]))).map((g) => g.ref)
 }
+
+/** "A and B", "A, B and C"; with ", and" when an item has its own "and" ("Aylesbury,
+ *  Buckingham and Bletchley, and Mid Buckinghamshire"). */
+function listOf(items: string[]): string {
+  if (items.length < 2) return items[0] ?? ''
+  const last = items.some((x) => x.includes(' and ')) ? ', and ' : ' and '
+  return items.slice(0, -1).join(', ') + last + items[items.length - 1]
+}
+
+/** For each county only partly in a combination (some of its gauges are outside it), the line
+ *  under its row in the flood list (John, November 30th 2026): "Only Guildford, Surrey Heath and
+ *  Waverley are in this combined area." Each listed council area or constituency belongs to the
+ *  county most of its gauges are in, so a gauge just over a boundary doesn't add a wrong name. */
+export function partCounties(
+  c: CombinationDef,
+  refs: string[],
+  gauges: { ref: string; county: string | null }[],
+  councils: Record<string, string>,
+  constituencies: Record<string, string> | null,
+): Record<string, string> {
+  const inIt = new Set(refs)
+  const countyOf = (pick: (ref: string) => string | undefined, name: string) => {
+    const n = new Map<string, number>()
+    for (const g of gauges) if (g.county && pick(g.ref) === name) n.set(g.county, (n.get(g.county) ?? 0) + 1)
+    return [...n].sort((a, b) => b[1] - a[1])[0]?.[0]
+  }
+  const out: Record<string, string> = {}
+  const counties = [...new Set(gauges.filter((g) => inIt.has(g.ref) && g.county).map((g) => g.county!))]
+  for (const county of counties) {
+    if (gauges.every((g) => g.county !== county || inIt.has(g.ref))) continue
+    const cs = (c.councils ?? []).filter((x) => countyOf((r) => councils[r], x) === county).map((x) => x.replace(/^City of /, ''))
+    const pcs = (c.constituencies ?? []).filter((x) => constituencies && countyOf((r) => constituencies[r], x) === county)
+    const parts = [...cs, ...(pcs.length ? [`the ${listOf(pcs)} constituenc${pcs.length > 1 ? 'ies' : 'y'}`] : [])]
+    const many = cs.length + pcs.length > 1
+    out[county] = parts.length ? `Only ${listOf(parts)} ${many ? 'are' : 'is'} in this combined area.` : `Only part of ${county} is in this combined area.`
+  }
+  return out
+}
