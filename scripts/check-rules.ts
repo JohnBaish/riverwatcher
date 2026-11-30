@@ -253,6 +253,10 @@ eq('the last 24 hours\' average', average24([['2026-10-29T10:00:00Z', 9], ['2026
     { floodAreaID: 'y', severityLevel: 4, severity: 'Warning no longer in force', description: 'Old' },
     { floodAreaID: 'z', severityLevel: 2, severity: 'Flood warning', description: 'Keswick' },
   ], { z: [54.6, -3.1] }).map((f) => [f.area, f.level, f.lat]), [['Keswick', 2, 54.6], ['River Eden', 3, null]])
+  eq('flood warnings carry their area\'s description, or null', floodsInForce([
+    { floodAreaID: 'x', severityLevel: 3, severity: 'Flood alert', description: 'River Eden' },
+    { floodAreaID: 'z', severityLevel: 2, severity: 'Flood warning', description: 'Keswick' },
+  ], {}, { z: 'Keswick Campsite flooding from the lake' }).map((f) => f.about), ['Keswick Campsite flooding from the lake', null])
   const fl = (area: string) => ({ id: area, level: 3, severity: 'Flood alert', area, raised: null, changed: null, lat: null, long: null })
   eq('flood list fetched: saved, timed now', floodsOrLast([fl('A')], { made: '2026-11-17T17:10:00Z', floods: [fl('B')] }, now), { floods: [fl('A')], floodsAt: now.toISOString() })
   eq('flood list down: the last one kept, with its time', floodsOrLast(null, { made: '2026-11-17T19:10:00Z', floods: [fl('B')], floodsAt: '2026-11-17T17:10:00Z' }, now), { floods: [fl('B')], floodsAt: '2026-11-17T17:10:00Z' })

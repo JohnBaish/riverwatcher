@@ -366,7 +366,13 @@ details.flood-fold.sev-2 > summary { border: 3px solid var(--flood-red); color: 
 details.flood-fold > .flood-fold-list { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
 /* Grouped by county (John, November 30th 2026): the bar says where; inside it, a second fold for
    each county, its name and how many, opened with a tap (at least 44px tall). */
-details.flood-fold > summary .fold-where { display: block; font-family: var(--font-body); font-size: 14px; margin-top: 4px; padding-left: 24px; color: var(--color-text); }
+details.flood-fold > summary .fold-where { display: block; font-family: var(--font-body); font-size: 14px; margin-top: 4px; color: var(--color-text); }
+/* The bar's lines all start under its first word, even when the heading wraps (John). */
+details.flood-fold > summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+details.flood-fold > summary::before { grid-column: 1; grid-row: 1; margin-top: 8px; }
+details.flood-fold > summary > span { grid-column: 2; }
+.alert .area-about { margin: 4px 0 6px; font-size: 15px; color: var(--color-neutral-700); }
+.alert.sev-1 .area-about { color: var(--flood-on-severe); }
 details.county-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--alert-edge); }
 details.county-fold > summary::-webkit-details-marker { display: none; }
 /* The fold arrow (John, November 30th 2026, after Trainchecker's), on every fold: a chevron

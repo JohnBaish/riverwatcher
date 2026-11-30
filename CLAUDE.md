@@ -94,6 +94,20 @@ Scope (decided by John):
 
 ## Log
 
+### November 30th 2026: each flood area's description under its name (branch `claude/dreamy-archimedes-cji64y`, not merged; Claude Code)
+
+**John (after a mock-up, option A):** the EA's description of each flood area under its alert's or warning's name, on
+its own ("Rivers Lim, Char, Winniford, Simene, Brit, Asker, Mangerton and Bride."); and the bar's lines all starting under
+its first word when its heading wraps. **What:** the collector looks up each flood area once, the first time a warning
+for it is in force, now also for its description, kept in the data repo's new `flood-area-descriptions.json` (`''` where
+the EA gives none); areas saved before tonight are looked up once more for theirs (30 requests on the first run, then
+none). `flood-areas.json` is unchanged. Each flood in `latest.json` gains `about`. The page (`floodAbout` in `format.ts`,
+`FloodCard`): a capital and a full stop added; no line when it only repeats the name (Clanfield Brook, Severn Vyrnwy
+confluence); paler, 15px; cream on a severe warning's red. The bar is now a two-column grid, so a wrapped heading's second
+line and "in …" start under its first word. **Verified:** checks 141 + 178 (new: tidying, repeats, none; `about` carried
+through), `tsc -b`, lint, build; the real collector run here twice on a copy of the data: 30 descriptions fetched, then
+none; the page built from that copy, at 1200px and 390px with touch, light and dark (Central Southern England, England,
+Cumbria, CA12): 28 of 30 with a line, the bar's lines lined up, no errors, no sideways scrolling.
 ### November 30th 2026: Central Southern England and "About this combined area" (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John:** a third combined area, **Central Southern England** (his choice of Claude's names; generic, though

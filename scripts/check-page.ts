@@ -3,7 +3,7 @@
 // the data repo is beside this one, real postcodes too (RG4, CA12, TA8, TR21).
 
 import { existsSync, readFileSync } from 'node:fs'
-import { clock, dateYear, metres, milesText, monthYear, placeLine } from '../src/lib/format.ts'
+import { clock, dateYear, floodAbout, metres, milesText, monthYear, placeLine } from '../src/lib/format.ts'
 import { gaugePlace, indexPlaces, MILE } from './lib/places.ts'
 import type { Place } from './lib/openNames.ts'
 import type { PageGauge } from '../src/lib/pageTypes.ts'
@@ -262,6 +262,14 @@ eq('combination: none without its list', areaGauges(area, 'combination').length,
   eq('a flood warning takes its nearest gauge\'s county', [...floodCounties([{ id: 'x', level: 3, severity: '', area: '', raised: null, changed: null, lat: 51, long: -1.9 }], all4)], [['x', 'Wiltshire']])
   eq('"and" lists', [andList(['Dorset']), andList(['Dorset', 'Wiltshire']), andList(['Dorset', 'Wiltshire', 'Oxfordshire'])], ['Dorset', 'Dorset and Wiltshire', 'Dorset, Wiltshire and Oxfordshire'])
   eq('Central Southern England: the agreed flood order', COMBINATIONS[2].floodOrder, ['Dorset', 'Isle of Wight', 'Hampshire', 'West Sussex', 'Surrey', 'Berkshire', 'Buckinghamshire', 'Oxfordshire', 'Wiltshire'])
+  // Each flood area's description under its name (John, November 30th 2026).
+  eq('flood area descriptions: tidied, or none', [
+    floodAbout('Rivers Lim, Char, Winniford, Simene, Brit, Asker, Mangerton and Bride', 'West Dorset Rivers and Streams'),
+    floodAbout('the Rivers Avon, Erme and Harbourne', 'South Devon Rivers'),
+    floodAbout('Lower Derwent to the coast. The Cocker to Cockermouth.', 'Rivers Cocker'),
+    floodAbout('Severn Vyrnwy confluence', 'Severn Vyrnwy confluence'),
+    floodAbout('', 'X'), floodAbout(null, 'X'), floodAbout(undefined, 'X'),
+  ], ['Rivers Lim, Char, Winniford, Simene, Brit, Asker, Mangerton and Bride.', 'The Rivers Avon, Erme and Harbourne.', 'Lower Derwent to the coast. The Cocker to Cockermouth.', null, null, null, null])
 }
 eq("council names without OS's bookkeeping", ['Reading (B)', 'South Oxfordshire District', 'Basingstoke and Deane District (B)', 'Isle of Wight', 'City of Portsmouth (B)'].map(councilName),
   ['Reading', 'South Oxfordshire', 'Basingstoke and Deane', 'Isle of Wight', 'City of Portsmouth'])

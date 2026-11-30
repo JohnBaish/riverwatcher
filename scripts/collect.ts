@@ -74,16 +74,23 @@ try {
   console.log(`::warning::The flood warnings couldn't be fetched (${(e as Error).message}); the last list is kept.`)
   log.floodsFailed = (e as Error).message
 }
-let newAreas = 0
+// Each flood area's position and description are looked up once, the first time a warning for
+// it is in force (descriptions since November 30th 2026, so areas saved before then are looked up
+// again once for theirs); one that can't be looked up is tried again next run.
+const aboutsFile = join(dataDir, 'flood-area-descriptions.json')
+const abouts = readJson<{ areas?: Record<string, string> }>(aboutsFile, {}).areas ?? {}
+let newAreas = 0, newAbouts = 0
 for (const f of floodItems ?? []) {
-  if (!f.floodAreaID || areas[f.floodAreaID] || (f.severityLevel ?? 9) > 3) continue
-  // A flood area that can't be looked up is tried again next run.
-  const a = await getJson<{ items: { lat?: number; long?: number } }>(`${FM}/id/floodAreas/${f.floodAreaID}`).catch(() => null)
-  if (typeof a?.items?.lat === 'number' && typeof a.items.long === 'number') { areas[f.floodAreaID] = [a.items.lat, a.items.long]; newAreas++ }
+  if (!f.floodAreaID || (f.severityLevel ?? 9) > 3 || (areas[f.floodAreaID] && abouts[f.floodAreaID] !== undefined)) continue
+  const a = await getJson<{ items: { lat?: number; long?: number; description?: string } }>(`${FM}/id/floodAreas/${f.floodAreaID}`).catch(() => null)
+  if (!a?.items) continue
+  if (!areas[f.floodAreaID] && typeof a.items.lat === 'number' && typeof a.items.long === 'number') { areas[f.floodAreaID] = [a.items.lat, a.items.long]; newAreas++ }
+  if (abouts[f.floodAreaID] === undefined) { abouts[f.floodAreaID] = typeof a.items.description === 'string' ? a.items.description.trim() : ''; newAbouts++ }
   await sleep(300)
 }
 if (newAreas) writeFileSync(areasFile, JSON.stringify(areas) + '\n')
-const { floods, floodsAt } = floodsOrLast(floodItems ? floodsInForce(floodItems, areas) : null, prevLatest, now)
+if (newAbouts) writeFileSync(aboutsFile, JSON.stringify({ note: "Each flood area's description from the EA (scripts/collect.ts); '' where it gives none.", areas: abouts }, null, 1) + '\n')
+const { floods, floodsAt } = floodsOrLast(floodItems ? floodsInForce(floodItems, areas, abouts) : null, prevLatest, now)
 
 // ---- 3. latest.json ----
 const lines: Record<string, LatestLine> = {}
@@ -101,7 +108,7 @@ writeFileSync(join(dataDir, 'latest.json'), JSON.stringify({
   floods,
   floodsAt,
 }) + '\n')
-Object.assign(log, { readings: latest.size, gauges: Object.keys(lines).length, silent, floods: floods.length, newAreas })
+Object.assign(log, { readings: latest.size, gauges: Object.keys(lines).length, silent, floods: floods.length, newAreas, newAbouts })
 
 // ---- 3a. today.json: today's hours so far, for the charts (one line per gauge) ----
 const today = ymd(now.getTime())

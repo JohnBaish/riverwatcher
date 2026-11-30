@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import meta from 'virtual:riverwatcher/meta'
-import { capital, clock, longDate, metres, milesBetween, milesText, placeLine, weekday } from '../lib/format.ts'
+import { capital, clock, floodAbout, longDate, metres, milesBetween, milesText, placeLine, weekday } from '../lib/format.ts'
 import { useParts, type Loaded } from '../lib/load.ts'
 import { district } from '../lib/postcode.ts'
 import { floodsOldText } from '../lib/freshness.ts'
@@ -81,10 +81,12 @@ function FloodCard({ f }: { f: Flood }) {
   const t = f.changed ?? f.raised
   const when = t ? new Date(t) : null
   const today = when && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(when) === meta.date
+  const about = floodAbout(f.about, f.area)
   return (
     <div className={`card alert sev-${f.level}`} role="note">
       <span className="sev">{f.severity}</span>
       <h4>{f.area}</h4>
+      {about && <p className="area-about">{about}</p>}
       <p>
         {when && <>Issued at {clock(when)} {today ? 'today' : `on ${weekday(when)}`}. </>}
         <a href={`https://check-for-flooding.service.gov.uk/target-area/${encodeURIComponent(f.id)}`} target="_blank" rel="noopener noreferrer">Read it on GOV.UK</a>
@@ -121,7 +123,7 @@ export function FloodList({ floods: near, fold = 'none', counties }: { floods: F
     return (
       <details className={`flood-fold sev-${level}`}>
         <summary>
-          {capital(countOf(fs.length, one))} in force here
+          <span className="fold-title">{capital(countOf(fs.length, one))} in force here</span>
           {groups.length > 0 && <span className="fold-where">in {andList(groups.map(([c]) => counties!.name(c)))}</span>}
         </summary>
         <div className="flood-fold-list">

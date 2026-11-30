@@ -49,6 +49,14 @@ export function milesBetween(a: [number, number], b: [number, number]): number {
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+/** A flood area's description as shown under its name (John, November 30th 2026): with a capital
+ *  and a full stop; none when there isn't one or it only repeats the name. */
+export function floodAbout(about: string | null | undefined, name: string): string | null {
+  const d = (about ?? '').trim().replace(/\s+/g, ' ')
+  if (!d || d.replace(/[.\s]+$/, '').toLowerCase() === name.trim().toLowerCase()) return null
+  return capital(d) + (/[.!?]$/.test(d) ? '' : '.')
+}
+
 /** A gauge's place line (scripts/lib/places.ts): "Near Eton", or "5 miles west of Wooler"
  *  further out; `start` for the beginning of a line, otherwise "near Eton". */
 export const placeLine = (p: { name: string; far: { miles: number; dir: string } | null }, start: boolean) =>

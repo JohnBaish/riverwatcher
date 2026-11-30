@@ -65,14 +65,20 @@ export const isSilent = (time: string | null | undefined, now: Date) => !time ||
 
 /** Flood warnings in force (`/id/floods`): severity 1 severe flood warning, 2 flood warning,
  *  3 flood alert; 4 ("no longer in force") is left out. */
-export type Flood = { id: string; level: number; severity: string; area: string; raised: string | null; changed: string | null; lat: number | null; long: number | null }
-export function floodsInForce(items: { floodAreaID?: string; severityLevel?: number; severity?: string; description?: string; timeRaised?: string; timeMessageChanged?: string }[], areas: Record<string, [number, number]>): Flood[] {
+export type Flood = {
+  id: string; level: number; severity: string; area: string; raised: string | null; changed: string | null; lat: number | null; long: number | null
+  /** The flood area's own description ("Rivers Lim, Char, Winniford, …"; John, November 30th 2026);
+   *  missing from lists saved before then, and '' where the EA gives none. */
+  about?: string | null
+}
+export function floodsInForce(items: { floodAreaID?: string; severityLevel?: number; severity?: string; description?: string; timeRaised?: string; timeMessageChanged?: string }[], areas: Record<string, [number, number]>, abouts: Record<string, string> = {}): Flood[] {
   return items
     .filter((f) => typeof f.severityLevel === 'number' && f.severityLevel >= 1 && f.severityLevel <= 3 && f.floodAreaID)
     .map((f) => ({
       id: f.floodAreaID!, level: f.severityLevel!, severity: f.severity ?? '', area: f.description ?? '',
       raised: f.timeRaised ?? null, changed: f.timeMessageChanged ?? null,
       lat: areas[f.floodAreaID!]?.[0] ?? null, long: areas[f.floodAreaID!]?.[1] ?? null,
+      about: abouts[f.floodAreaID!] ?? null,
     }))
     .sort((a, b) => a.level - b.level || a.area.localeCompare(b.area))
 }

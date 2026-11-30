@@ -326,6 +326,9 @@ its word; each arm checked with the dataviz validator in light and dark.
    Sussex, Surrey, Berkshire, Buckinghamshire, Oxfordshire, Wiltshire); regions and England,
    regions north to south, then west to east. In dark mode the cards under a fold are `#3a2618`.
    Every fold's arrow is a chevron: down to open, up once open (HOUSE-STYLE).
+   *Flood area descriptions (John, November 30th 2026):* under each alert's or warning's name,
+   the EA's description of its flood area, on its own, with a capital and a full stop; none
+   when it only repeats the name. Looked up once per flood area by the collector.
 
 ## 9. "About these figures" (Agreed, John, November 2nd 2026)
 
