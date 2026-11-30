@@ -126,6 +126,12 @@ agreed order), `tsc -b`, lint, build; Chromium at 1200px and 390px with touch, l
 in Central Southern England, 26 in England, North West England, Cumbria, S Hants, Dorset, IoW): bars, county folds and cards
 open with a tap or click, no errors, no sideways scrolling.
 
+**Then (same branch), the fold arrow (John, after Trainchecker's):** a chevron, pointing down for a fold that can be
+opened and up once it's open. The bar's keeps the bar's size and colour (the text colour, or red for warnings); each
+county's is the text colour (white in dark mode, near-black in light), the same size, on the left of the county's name
+(CSS `::before` in `global.css`, replacing the triangles). Checked at 1200px and 390px with touch, light and dark: down
+when closed, up when open, no errors, no sideways scrolling. The full gauge lists' folds still have the browser's triangle.
+
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
 A Home Screen icon (`public/apple-touch-icon.png`, drawn from the favicon, John's choice, made in clockwheel's `design/home-icons/`), the short name and a web app manifest (start "/"), so "Add to Home Screen" on an iPhone offers the short name and opens the front page (house style §7; tried first on Trainchecker). Checks and build clean. Not checked: a real iPhone.

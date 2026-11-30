@@ -369,12 +369,22 @@ details.flood-fold > .flood-fold-list { display: grid; gap: var(--space-3); marg
 details.flood-fold > summary .fold-where { display: block; font-family: var(--font-body); font-size: 14px; margin-top: 4px; color: var(--color-text); }
 details.county-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--alert-edge); }
 details.county-fold > summary::-webkit-details-marker { display: none; }
-details.county-fold > summary::after { content: '▸'; margin-left: auto; font-size: 18px; color: var(--color-accent-700); transition: transform .15s; }
-details.county-fold[open] > summary::after { transform: rotate(90deg); }
+/* The fold arrow (John, November 30th 2026, after Trainchecker's): a chevron pointing down means
+   "there's a fold here you can open"; pointing up, "it's open, tap to close it". The bar's keeps
+   the bar's colour; a county's is the text colour, on the left of its name. */
+details.flood-fold > summary { list-style: none; }
+details.flood-fold > summary::-webkit-details-marker { display: none; }
+details:is(.flood-fold, .county-fold) > summary::before {
+  content: ''; display: inline-block; flex: none; width: 9px; height: 9px; box-sizing: border-box;
+  border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+  transform: translateY(-3px) rotate(45deg); transition: transform .15s; vertical-align: middle; margin: 0 12px 0 3px;
+}
+details:is(.flood-fold, .county-fold)[open] > summary::before { transform: translateY(2px) rotate(-135deg); }
+details.county-fold > summary::before { color: var(--color-text); margin: 0 0 0 3px; }
 details.county-fold .county-name { font-family: var(--font-heading); font-size: 18px; }
 details.county-fold .county-count { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-700); }
 details.county-fold.sev-2 > summary { border-bottom-color: var(--flood-red); }
-details.county-fold.sev-2 .county-count, details.county-fold.sev-2 > summary::after { color: var(--flood-red); }
+details.county-fold.sev-2 .county-count { color: var(--flood-red); }
 details.county-fold > .flood-fold-list { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-2); }
 @media print {
   .collected { margin: 2px 0 0; font-size: 12px; }
