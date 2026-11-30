@@ -94,6 +94,14 @@ Scope (decided by John):
 
 ## Log
 
+### November 30th 2026: flood-area outlines, a trial (notes only, straight to `main`; Claude Code)
+
+John asked what placing alerts by their flood area's outline would involve, and agreed a short trial (nothing on the
+site changed): `design/flood-outlines-trial/` (the script and the results). Tonight's 31: 25 lie wholly in the
+nearest gauge's county; six cross a boundary, two of them (Upper River Tamar, South East Somerset Rivers) mostly in the
+other county. Test areas: Upper River Wey 85% Surrey (now placed in Hampshire); River Thame 43% in Berks, N Hants,
+S Oxon (now not in it at all). Also checked: the 9.10pm collector run fetched 31 descriptions; every flood in
+`latest.json` now has one.
 ### November 30th 2026: each flood area's description under its name (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John (after a mock-up, option A):** the EA's description of each flood area under its alert's or warning's name, on
