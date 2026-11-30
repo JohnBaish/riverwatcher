@@ -16,7 +16,7 @@ Read these first, in this order:
    John's answers. Then `design/content-answers-2026-10-30.md`: the main page's
    content, as agreed so far.
 3. `HOUSE-STYLE.md`: the shared look and ways of working. Copied from
-   clockwheel on 2026-10-30 (commit `674122d`; last re-copied 2026-11-09 at `49cbf9e`; `HOUSE-STYLE.md` again 2026-11-17 at `ba9c802`), with `SEO-HANDOVER.md`,
+   clockwheel on 2026-10-30 (commit `674122d`; last re-copied 2026-11-09 at `49cbf9e`; `HOUSE-STYLE.md` again 2026-11-17 at `ba9c802` and 2026-11-30 at `51c72f3`), with `SEO-HANDOVER.md`,
    `.claude/skills/fresh-look/` and `.gitignore`. Clockwheel holds the master
    copies; if they change, re-copy them and note it here.
 4. The tracker: `projects/riverwatcher.md` in `JohnBaish/baish.net-directory`.
@@ -138,6 +138,7 @@ fault found from John's screenshot: in dark mode the judgement edges (blue, terr
 3px inside the chosen row's orange edge, as every row kept a hidden 3px border; now those rows have no border and the
 edge starts at the card's edge, with the name in the same place. Measured at 1200px and 390px with touch, light and dark:
 the edges and names line up, "in" starts under the first word, no errors, no sideways scrolling.
+`HOUSE-STYLE.md` re-copied from clockwheel `51c72f3` (§5: fold arrows, down to open and up to close, agreed per site).
 
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
