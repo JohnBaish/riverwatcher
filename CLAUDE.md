@@ -130,7 +130,14 @@ open with a tap or click, no errors, no sideways scrolling.
 opened and up once it's open. The bar's keeps the bar's size and colour (the text colour, or red for warnings); each
 county's is the text colour (white in dark mode, near-black in light), the same size, on the left of the county's name
 (CSS `::before` in `global.css`, replacing the triangles). Checked at 1200px and 390px with touch, light and dark: down
-when closed, up when open, no errors, no sideways scrolling. The full gauge lists' folds still have the browser's triangle.
+when closed, up when open, no errors, no sideways scrolling.
+
+**Then (John):** the chevron on every fold in Riverwatcher (the full gauge lists too: `details > summary::before`); the
+bar's second line now "in Dorset, Oxfordshire and Wiltshire", lower case, starting under the bar's first word. And a
+fault found from John's screenshot: in dark mode the judgement edges (blue, terracotta) of rows not chosen were drawn
+3px inside the chosen row's orange edge, as every row kept a hidden 3px border; now those rows have no border and the
+edge starts at the card's edge, with the name in the same place. Measured at 1200px and 390px with touch, light and dark:
+the edges and names line up, "in" starts under the first word, no errors, no sideways scrolling.
 
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 

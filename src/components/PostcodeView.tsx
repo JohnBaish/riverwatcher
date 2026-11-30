@@ -122,7 +122,7 @@ export function FloodList({ floods: near, fold = 'none', counties }: { floods: F
       <details className={`flood-fold sev-${level}`}>
         <summary>
           {capital(countOf(fs.length, one))} in force here
-          {groups.length > 0 && <span className="fold-where">In {andList(groups.map(([c]) => counties!.name(c)))}</span>}
+          {groups.length > 0 && <span className="fold-where">in {andList(groups.map(([c]) => counties!.name(c)))}</span>}
         </summary>
         <div className="flood-fold-list">
           {groups.length > 1

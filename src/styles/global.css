@@ -366,20 +366,20 @@ details.flood-fold.sev-2 > summary { border: 3px solid var(--flood-red); color: 
 details.flood-fold > .flood-fold-list { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
 /* Grouped by county (John, November 30th 2026): the bar says where; inside it, a second fold for
    each county, its name and how many, opened with a tap (at least 44px tall). */
-details.flood-fold > summary .fold-where { display: block; font-family: var(--font-body); font-size: 14px; margin-top: 4px; color: var(--color-text); }
+details.flood-fold > summary .fold-where { display: block; font-family: var(--font-body); font-size: 14px; margin-top: 4px; padding-left: 24px; color: var(--color-text); }
 details.county-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--alert-edge); }
 details.county-fold > summary::-webkit-details-marker { display: none; }
-/* The fold arrow (John, November 30th 2026, after Trainchecker's): a chevron pointing down means
-   "there's a fold here you can open"; pointing up, "it's open, tap to close it". The bar's keeps
-   the bar's colour; a county's is the text colour, on the left of its name. */
-details.flood-fold > summary { list-style: none; }
-details.flood-fold > summary::-webkit-details-marker { display: none; }
-details:is(.flood-fold, .county-fold) > summary::before {
+/* The fold arrow (John, November 30th 2026, after Trainchecker's), on every fold: a chevron
+   pointing down means "there's a fold here you can open"; pointing up, "it's open, tap to close
+   it". It takes its summary's colour; a county's is the text colour, on the left of its name. */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before {
   content: ''; display: inline-block; flex: none; width: 9px; height: 9px; box-sizing: border-box;
   border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
   transform: translateY(-3px) rotate(45deg); transition: transform .15s; vertical-align: middle; margin: 0 12px 0 3px;
 }
-details:is(.flood-fold, .county-fold)[open] > summary::before { transform: translateY(2px) rotate(-135deg); }
+details[open] > summary::before { transform: translateY(2px) rotate(-135deg); }
 details.county-fold > summary::before { color: var(--color-text); margin: 0 0 0 3px; }
 details.county-fold .county-name { font-family: var(--font-heading); font-size: 18px; }
 details.county-fold .county-count { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-700); }
@@ -429,6 +429,9 @@ details.county-fold > .flood-fold-list { display: grid; gap: var(--space-3); mar
   :root[data-theme="dark"] .river-head { background: #22333f; }
   /* room for the edge, so it doesn't touch the gauge's name */
   :root[data-theme="dark"] :is(.b-row, .end-item) { padding-left: 16px; }
+  /* Rows not chosen draw their judgement edge from the card's own edge, where the chosen row's
+     orange edge is, with the name in the same place (John, November 30th 2026). */
+  :root[data-theme="dark"] :is(.b-row, .end-item):not([aria-pressed="true"]) { border-left-width: 0; padding-left: 19px; }
   :root[data-theme="dark"] .r-table tbody tr:not(.detail-row):not(.joins) td:first-child { padding-left: calc(var(--space-2) + 8px); }
   :root[data-theme="dark"] .r-table tbody tr:not([aria-selected="true"]):has(.jchip.very-low) td:first-child { box-shadow: inset 7px 0 0 var(--e-vlow); }
   :root[data-theme="dark"] .r-table tbody tr:not([aria-selected="true"]):has(.jchip.low) td:first-child { box-shadow: inset 4px 0 0 var(--e-low); }
