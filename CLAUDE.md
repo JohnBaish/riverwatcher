@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### November 30th 2026: Central Southern England and "About this combined area" (branch `claude/dreamy-archimedes-cji64y`, not merged; Claude Code)
+### November 30th 2026: Central Southern England and "About this combined area" (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John:** a third combined area, **Central Southern England** (his choice of Claude's names; generic, though
 made for one public service broadcaster): all of Berkshire, Dorset, Hampshire, the Isle of Wight, Oxfordshire,
@@ -139,6 +139,7 @@ fault found from John's screenshot: in dark mode the judgement edges (blue, terr
 edge starts at the card's edge, with the name in the same place. Measured at 1200px and 390px with touch, light and dark:
 the edges and names line up, "in" starts under the first word, no errors, no sideways scrolling.
 `HOUSE-STYLE.md` re-copied from clockwheel `51c72f3` (§5: fold arrows, down to open and up to close, agreed per site).
+**Merged** to `main` at John's word ("Please merge and tidy"; fast-forward; checks 140 + 177, `tsc -b` and build clean first).
 
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
