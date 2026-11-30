@@ -11,3 +11,7 @@ export const numberWord = (n: number): string => (Number.isInteger(n) && n >= 0 
  *  single one that exists. */
 export const countOf = (n: number, singular: string, plural = `${singular}s`): string =>
   `${numberWord(n)} ${n === 1 ? singular : plural}`
+
+/** "Dorset", "Dorset and Wiltshire", "Dorset, Wiltshire and Oxfordshire". */
+export const andList = (items: string[]): string =>
+  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`

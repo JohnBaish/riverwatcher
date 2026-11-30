@@ -5,7 +5,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import meta from 'virtual:riverwatcher/meta'
-import { areaFloods, areaGauges, areaSummary, byRank, ends, IN_COMBINATION, inArea, inPlace, listLabel, rankLine, TEN, type AreaKind } from '../lib/area.ts'
+import { areaFloods, areaGauges, countyOrder, floodCounties, areaSummary, byRank, ends, IN_COMBINATION, inArea, inPlace, listLabel, rankLine, TEN, type AreaKind } from '../lib/area.ts'
 import { capital, longDate, metres, placeLine } from '../lib/format.ts'
 import { useParts } from '../lib/load.ts'
 import type { AreaChoice, PageGauge } from '../lib/pageTypes.ts'
@@ -14,7 +14,7 @@ import { saveChoice } from '../lib/route.ts'
 import { points, type Point } from '../lib/series.ts'
 import { changeFigure, isSilent, isSteady, readingTime, shortChange, type Ctx } from '../lib/view.ts'
 import { countOf } from '../lib/words.ts'
-import { CollectedLine, Detail, FloodList, JChip, Spark, Waiting } from './PostcodeView.tsx'
+import { CollectedLine, Detail, FloodList, JChip, Spark, Waiting, type FloodCounties } from './PostcodeView.tsx'
 
 const ctx: Ctx = { made: meta.made, date: meta.date }
 const TOP = 3
@@ -99,7 +99,7 @@ function EndCard({ title, gauges, empty, kind, list, chosen, onSelect, detail }:
   )
 }
 
-function Area({ kind, name, os, refs }: { kind: AreaKind; name: string; os?: string; refs?: string[] }) {
+function Area({ kind, name, os, refs, floodOrder }: { kind: AreaKind; name: string; os?: string; refs?: string[]; floodOrder?: string[] }) {
   const narrow = useIsNarrow(720)
   const loaded = useParts(['gauges', 'hours'])
   const [selected, setSelected] = useState<Choice | null>(null)
@@ -120,6 +120,12 @@ function Area({ kind, name, os, refs }: { kind: AreaKind; name: string; os?: str
         {({ gauges: all, hours }) => {
           const gauges = areaGauges(all, kind, os, refs)
           const floods = areaFloods(meta.floods, all, (g) => inArea(g, kind, os, refs))
+          // Grouped by county, beyond a single county (John, November 30th 2026).
+          const of = kind === 'county' ? null : floodCounties(floods, all)
+          const counties: FloodCounties | undefined = of ? {
+            of, order: countyOrder([...new Set(of.values())], all, meta.regions.map((r) => r.os), floodOrder),
+            name: (c) => meta.counties.find((x) => x.os === c)?.name ?? c,
+          } : undefined
           // A county or a combined area lists every gauge; a region or England, the ten
           // highest and lowest.
           const wide = kind === 'region' || kind === 'england'
@@ -150,7 +156,7 @@ function Area({ kind, name, os, refs }: { kind: AreaKind; name: string; os?: str
           const rows = (gs: PageGauge[], list: ListId) => <Rows gauges={gs} kind={kind} list={list} chosen={choice} onSelect={select} narrow={narrow} spark={spark} detail={detail} />
           return (
             <>
-              <FloodList floods={floods} fold={kind === 'county' ? 'alerts' : 'both'} />
+              <FloodList floods={floods} fold={kind === 'county' ? 'alerts' : 'both'} counties={counties} />
               <section className="source">
                 <div className="section-head"><h3>Summary</h3></div>
                 <div className="card roundup"><p>{areaSummary(name, gauges, ctx, where).join(' ')}</p></div>
@@ -215,7 +221,7 @@ export function AreaView({ kind, slug }: { kind: AreaKind; slug?: string }) {
   if (kind === 'england') return <Area kind="england" name="England" />
   if (kind === 'combination') {
     if (!combo) return <NotFound text="There's no combined area with that name in Riverwatcher's list." />
-    return <Area key={combo.slug} kind="combination" name={combo.name} refs={combo.refs} />
+    return <Area key={combo.slug} kind="combination" name={combo.name} refs={combo.refs} floodOrder={combo.floodOrder} />
   }
   if (!a) return <NotFound text={`There's no ${kind} with that name in Riverwatcher's list.`} />
   return <Area key={a.slug} kind={kind} name={a.name} os={a.os} />

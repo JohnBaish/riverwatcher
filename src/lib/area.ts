@@ -199,17 +199,45 @@ export function rankLine(g: PageGauge, c: Ctx): string | null {
   return g.since.year ? `The ${g.since.way} for the time of year since ${g.since.year}.` : `The ${g.since.way} for the time of year since records began in ${g.fromYear}.`
 }
 
-/** The flood warnings in an area: those whose flood area's middle is nearest to a gauge in it
- *  (the warnings carry no county). Drafted for John: an approximation near a boundary. */
+/** The gauge nearest to a flood area's middle, out of every gauge with a region (the
+ *  warnings carry no county), or null for a warning with no position. */
+export function nearestGauge(f: Flood, located: PageGauge[]): PageGauge | null {
+  if (f.lat === null || f.long === null) return null
+  let best: PageGauge | null = null, d = Infinity
+  for (const g of located) {
+    const m = milesBetween([f.lat, f.long], [g.lat, g.long])
+    if (m < d) { d = m; best = g }
+  }
+  return best
+}
+
+/** The flood warnings in an area: those whose flood area's middle is nearest to a gauge in it.
+ *  Drafted for John: an approximation near a boundary. */
 export function areaFloods(floods: Flood[], all: PageGauge[], inArea: (g: PageGauge) => boolean): Flood[] {
   const located = all.filter((g) => g.region !== null)
-  return floods.filter((f) => {
-    if (f.lat === null || f.long === null) return false
-    let best: PageGauge | null = null, d = Infinity
-    for (const g of located) {
-      const m = milesBetween([f.lat, f.long], [g.lat, g.long])
-      if (m < d) { d = m; best = g }
-    }
-    return !!best && inArea(best)
-  })
+  return floods.filter((f) => { const g = nearestGauge(f, located); return !!g && inArea(g) })
+}
+
+/** Each flood warning's county (gauges.json's name), from its nearest gauge, for grouping
+ *  the warnings in a combined area, a region or England (John, November 30th 2026). */
+export function floodCounties(floods: Flood[], all: PageGauge[]): Map<string, string> {
+  const located = all.filter((g) => g.region !== null)
+  const out = new Map<string, string>()
+  for (const f of floods) { const g = nearestGauge(f, located); if (g?.county) out.set(f.id, g.county) }
+  return out
+}
+
+/** The order the counties' groups come in (John, November 30th 2026): a combined area's own
+ *  order, set by hand; otherwise regions north to south, then west to east within each (by the
+ *  middle of the county's gauges). Counties a combined area's order doesn't name go last,
+ *  alphabetically. */
+export function countyOrder(counties: string[], all: PageGauge[], regions: string[], fixed?: string[]): string[] {
+  const at = new Map<string, { region: number; long: number }>()
+  for (const c of counties) {
+    const gs = all.filter((g) => g.county === c)
+    at.set(c, { region: gs.length ? regions.indexOf(gs[0].region ?? '') : -1, long: gs.length ? gs.reduce((s, g) => s + g.long, 0) / gs.length : 0 })
+  }
+  const rank = (c: string) => (fixed ? (fixed.includes(c) ? fixed.indexOf(c) : fixed.length) : 0)
+  return [...counties].sort((a, b) => rank(a) - rank(b)
+    || (fixed ? a.localeCompare(b) : at.get(a)!.region - at.get(b)!.region || at.get(a)!.long - at.get(b)!.long))
 }

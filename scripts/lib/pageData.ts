@@ -143,9 +143,13 @@ export function pageData(dir = dataDir()): PageData {
   // area no gauge is in stops the build (a typo, or a data file is old).
   const councils = existsSync(join(dir, 'gauge-councils.json')) ? read<{ gauges: Record<string, string> }>('gauge-councils.json').gauges : null
   const constituencies = existsSync(join(dir, 'gauge-constituencies.json')) ? read<{ gauges: Record<string, string> }>('gauge-constituencies.json').gauges : null
-  const combinations = councils ? COMBINATIONS.map((c) => (
-    { name: c.name, slug: slugOf(c.name), about: c.about, refs: combinationRefs(c, gauges, councils, constituencies) }
-  )) : []
+  const combinations = councils ? COMBINATIONS.map((c) => {
+    const refs = combinationRefs(c, gauges, councils, constituencies)
+    const inIt = new Set(refs)
+    const missing = [...new Set(gauges.filter((g) => inIt.has(g.ref) && g.county && !c.floodOrder.includes(g.county)).map((g) => g.county))]
+    if (missing.length) throw new Error(`${c.name}: its floodOrder doesn't name ${missing.join(', ')}`)
+    return { name: c.name, slug: slugOf(c.name), about: c.about, floodOrder: c.floodOrder, refs }
+  }) : []
   const date = ukDate(latest.made)
 
   const dayFiles = readdirSync(join(dir, 'days')).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort()

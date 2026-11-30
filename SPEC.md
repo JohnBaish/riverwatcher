@@ -319,6 +319,12 @@ its word; each arm checked with the dataviz validator in light and dark.
    John's approval, is in `combinations.ts`), ending: "A gauge is included if it stands inside
    one of these areas. A flood alert or warning is included if the river gauge nearest to the
    middle of its flood area is in this combined area."
+   *Flood warnings grouped by county (John, November 30th 2026):* in combined areas, regions and
+   England, each folded bar says which counties ("In Dorset, Oxfordshire and Wiltshire") and opens
+   to a second fold per county, with its count; a warning's county is its nearest gauge's. Order:
+   each combined area's own (Central Southern England: Dorset, Isle of Wight, Hampshire, West
+   Sussex, Surrey, Berkshire, Buckinghamshire, Oxfordshire, Wiltshire); regions and England,
+   regions north to south, then west to east. In dark mode the cards under a fold are `#3a2618`.
 
 ## 9. "About these figures" (Agreed, John, November 2nd 2026)
 

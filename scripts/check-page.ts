@@ -12,13 +12,14 @@ import {
   changeText, chip, comparisons, figureLine, heldNote, joinsBetween, nearestGauges, readingTime, riverGroups, riverSentence, shortChange, summary, theRiver,
   type Ctx, type Item,
 } from '../src/lib/view.ts'
-import { areaFloods, areaGauges, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, yearsUnusual } from '../src/lib/area.ts'
+import { areaFloods, areaGauges, countyOrder, floodCounties, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, yearsUnusual } from '../src/lib/area.ts'
 import { hashOf, parseHash } from '../src/lib/route.ts'
 import { COMBINATIONS, combinationRefs } from './lib/combinations.ts'
 import { councilName } from './lib/councils.ts'
 import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
 import { deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
 import type { History } from './lib/history.ts'
+import { andList } from '../src/lib/words.ts'
 
 let passed = 0
 const failures: string[] = []
@@ -247,11 +248,20 @@ eq('combination: none without its list', areaGauges(area, 'combination').length,
     { ref: 'a', county: 'Buckinghamshire' }, { ref: 'y', county: 'Buckinghamshire' }, { ref: 'x', county: null }]
   const cn = { w: 'Swindon', g: 'Guildford', k: 'Elmbridge', a: 'Buckinghamshire', y: 'Buckinghamshire' }
   const pc = { w: 'Swindon North', g: 'Godalming and Ash', k: 'Esher and Walton', a: 'Aylesbury', y: 'Wycombe' }
-  const def = { name: 'Test', counties: ['Wiltshire'], councils: ['Guildford'], constituencies: ['Aylesbury'], about: '' }
+  const def = { name: 'Test', counties: ['Wiltshire'], councils: ['Guildford'], constituencies: ['Aylesbury'], about: '', floodOrder: [] }
   eq('combination: by county, council area or constituency', combinationRefs(def, gs, cn, pc), ['w', 'g', 'a'])
   eq('combination: a name no gauge is in stops the build', (() => { try { combinationRefs({ ...def, constituencies: ['Aylesbry'] }, gs, cn, pc); return 'built' } catch { return 'stopped' } })(), 'stopped')
   eq('combination: constituencies without their file stop the build', (() => { try { combinationRefs(def, gs, cn, null); return 'built' } catch { return 'stopped' } })(), 'stopped')
   eq('combination: every "About" ends with the agreed two sentences', COMBINATIONS.every((c) => c.about.endsWith('A gauge is included if it stands inside one of these areas. A flood alert or warning is included if the river gauge nearest to the middle of its flood area is in this combined area.')), true)
+  // Flood warnings grouped by county (John, November 30th 2026).
+  const pg = (ref: string, county: string, region: string, long: number) => ({ ref, county, region, long, lat: 51 }) as unknown as PageGauge
+  const all4 = [pg('c', 'Cumbria', 'North West England', -3), pg('l', 'Lancashire', 'North West England', -2.5), pg('d', 'Devon', 'South West England', -3.7), pg('w', 'Wiltshire', 'South West England', -2), pg('o', 'Oxfordshire', 'South East England', -1.3)]
+  const regs = ['North West England', 'South West England', 'South East England']
+  eq('counties: regions north to south, then west to east', countyOrder(['Oxfordshire', 'Wiltshire', 'Lancashire', 'Devon', 'Cumbria'], all4, regs), ['Cumbria', 'Lancashire', 'Devon', 'Wiltshire', 'Oxfordshire'])
+  eq('counties: a combined area\'s own order, others last', countyOrder(['Oxfordshire', 'Kent', 'Dorset', 'Avon'], all4, regs, ['Dorset', 'Oxfordshire']), ['Dorset', 'Oxfordshire', 'Avon', 'Kent'])
+  eq('a flood warning takes its nearest gauge\'s county', [...floodCounties([{ id: 'x', level: 3, severity: '', area: '', raised: null, changed: null, lat: 51, long: -1.9 }], all4)], [['x', 'Wiltshire']])
+  eq('"and" lists', [andList(['Dorset']), andList(['Dorset', 'Wiltshire']), andList(['Dorset', 'Wiltshire', 'Oxfordshire'])], ['Dorset', 'Dorset and Wiltshire', 'Dorset, Wiltshire and Oxfordshire'])
+  eq('Central Southern England: the agreed flood order', COMBINATIONS[2].floodOrder, ['Dorset', 'Isle of Wight', 'Hampshire', 'West Sussex', 'Surrey', 'Berkshire', 'Buckinghamshire', 'Oxfordshire', 'Wiltshire'])
 }
 eq("council names without OS's bookkeeping", ['Reading (B)', 'South Oxfordshire District', 'Basingstoke and Deane District (B)', 'Isle of Wight', 'City of Portsmouth (B)'].map(councilName),
   ['Reading', 'South Oxfordshire', 'Basingstoke and Deane', 'Isle of Wight', 'City of Portsmouth'])

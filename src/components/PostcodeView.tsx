@@ -18,7 +18,7 @@ import { Chart, Key } from './Chart.tsx'
 import { ShareButton } from './ShareButton.tsx'
 import { deliver, shareWords, imageName, makeImage } from '../lib/shareImage.ts'
 import { saveChoice } from '../lib/route.ts'
-import { countOf, numberWord } from '../lib/words.ts'
+import { andList, countOf, numberWord } from '../lib/words.ts'
 import type { Flood } from '../../scripts/lib/collect.ts'
 
 const ctx: Ctx = { made: meta.made, date: meta.date }
@@ -98,9 +98,15 @@ function FloodCard({ f }: { f: Flood }) {
  *  region, England or a combined area. Severe flood warnings are never folded. */
 export type FloodFold = 'none' | 'alerts' | 'both'
 
+/** Grouping folded flood warnings by county (John, November 30th 2026), in a combined area, a
+ *  region or England: each warning's county, the counties in order, and their shown names. */
+export type FloodCounties = { of: Map<string, string>; order: string[]; name: (os: string) => string }
+
 /** The flood warnings given (SPEC §7.2); nothing when there are none, unless the EA's list
- *  couldn't be fetched lately, when a line says how old the list is (even with none in it). */
-export function FloodList({ floods: near, fold = 'none' }: { floods: Flood[]; fold?: FloodFold }) {
+ *  couldn't be fetched lately, when a line says how old the list is (even with none in it).
+ *  Grouped by county, a folded bar also says where ("In Dorset, Wiltshire and Oxfordshire"),
+ *  and opens to a second fold for each county when there's more than one. */
+export function FloodList({ floods: near, fold = 'none', counties }: { floods: Flood[]; fold?: FloodFold; counties?: FloodCounties }) {
   const old = floodsOldText(meta.floodsAt, meta.made)
   if (!near.length && !old) return null
   const severe = near.filter((f) => f.level === 1)
@@ -109,10 +115,26 @@ export function FloodList({ floods: near, fold = 'none' }: { floods: Flood[]; fo
   const group = (fs: Flood[], folded: boolean, level: number, one: string) => {
     if (!fs.length) return null
     if (!folded) return fs.map((f) => <FloodCard f={f} key={f.id} />)
+    const groups = counties ? counties.order.map((c) => [c, fs.filter((f) => counties.of.get(f.id) === c)] as const).filter(([, x]) => x.length) : []
+    const placed = new Set(groups.flatMap(([, x]) => x))
+    const rest = fs.filter((f) => !placed.has(f))
     return (
       <details className={`flood-fold sev-${level}`}>
-        <summary>{capital(countOf(fs.length, one))} in force here</summary>
-        <div className="flood-fold-list">{fs.map((f) => <FloodCard f={f} key={f.id} />)}</div>
+        <summary>
+          {capital(countOf(fs.length, one))} in force here
+          {groups.length > 0 && <span className="fold-where">In {andList(groups.map(([c]) => counties!.name(c)))}</span>}
+        </summary>
+        <div className="flood-fold-list">
+          {groups.length > 1
+            ? groups.map(([c, x]) => (
+              <details className={`county-fold sev-${level}`} key={c}>
+                <summary><span className="county-name">{counties!.name(c)}</span> <span className="county-count">{countOf(x.length, one)}</span></summary>
+                <div className="flood-fold-list">{x.map((f) => <FloodCard f={f} key={f.id} />)}</div>
+              </details>
+            ))
+            : groups.flatMap(([, x]) => x).map((f) => <FloodCard f={f} key={f.id} />)}
+          {rest.map((f) => <FloodCard f={f} key={f.id} />)}
+        </div>
       </details>
     )
   }

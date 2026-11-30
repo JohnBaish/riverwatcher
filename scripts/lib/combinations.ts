@@ -12,6 +12,10 @@ export type CombinationDef = {
   councils?: string[]
   constituencies?: string[]
   about: string
+  /** The order its counties' flood warnings come in (John, November 30th 2026: a sweep along
+   *  the coast from the west and back across the north). Every county its gauges are in must
+   *  be named; pageData stops the build otherwise. */
+  floodOrder: string[]
 }
 
 const ENDING = ' A gauge is included if it stands inside one of these areas. A flood alert or warning is included if the'
@@ -27,6 +31,7 @@ export const COMBINATIONS: CombinationDef[] = [
     about: 'This combined area is made up of all of Berkshire (Bracknell Forest, Reading, Slough, West Berkshire,'
       + ' Windsor and Maidenhead, and Wokingham), the Basingstoke and Deane council area in Hampshire, and the South'
       + ' Oxfordshire council area.' + ENDING,
+    floodOrder: ['Hampshire', 'Berkshire', 'Oxfordshire'],
   },
   {
     name: 'S Hants, Dorset, IoW',
@@ -37,6 +42,7 @@ export const COMBINATIONS: CombinationDef[] = [
     about: 'This combined area is made up of all of Dorset (including Bournemouth, Christchurch and Poole), the Isle of'
       + ' Wight, and eight council areas in Hampshire: Eastleigh, Fareham, Gosport, Havant, New Forest, Winchester,'
       + ' Portsmouth and Southampton.' + ENDING,
+    floodOrder: ['Dorset', 'Isle of Wight', 'Hampshire'],
   },
   {
     name: 'Central Southern England',
@@ -48,6 +54,7 @@ export const COMBINATIONS: CombinationDef[] = [
       + ' (including Swindon); the Guildford, Surrey Heath and Waverley council areas in Surrey; and the Aylesbury,'
       + ' Buckingham and Bletchley, and Mid Buckinghamshire parliamentary constituencies in Buckinghamshire (as drawn in'
       + ' 2024).' + ENDING,
+    floodOrder: ['Dorset', 'Isle of Wight', 'Hampshire', 'West Sussex', 'Surrey', 'Berkshire', 'Buckinghamshire', 'Oxfordshire', 'Wiltshire'],
   },
 ]
 

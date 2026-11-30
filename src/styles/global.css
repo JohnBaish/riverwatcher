@@ -364,6 +364,18 @@ details summary { cursor: pointer; font-weight: 600; margin-bottom: var(--space-
 details.flood-fold > summary { background: var(--alert-bg); border: 1.5px solid var(--alert-edge); border-radius: var(--radius-md); padding: var(--space-4) var(--space-6); margin: 0; font-family: var(--font-heading); font-weight: 400; font-size: 18px; min-height: 44px; }
 details.flood-fold.sev-2 > summary { border: 3px solid var(--flood-red); color: var(--flood-red); }
 details.flood-fold > .flood-fold-list { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+/* Grouped by county (John, November 30th 2026): the bar says where; inside it, a second fold for
+   each county, its name and how many, opened with a tap (at least 44px tall). */
+details.flood-fold > summary .fold-where { display: block; font-family: var(--font-body); font-size: 14px; margin-top: 4px; color: var(--color-text); }
+details.county-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--alert-edge); }
+details.county-fold > summary::-webkit-details-marker { display: none; }
+details.county-fold > summary::after { content: '▸'; margin-left: auto; font-size: 18px; color: var(--color-accent-700); transition: transform .15s; }
+details.county-fold[open] > summary::after { transform: rotate(90deg); }
+details.county-fold .county-name { font-family: var(--font-heading); font-size: 18px; }
+details.county-fold .county-count { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent-700); }
+details.county-fold.sev-2 > summary { border-bottom-color: var(--flood-red); }
+details.county-fold.sev-2 .county-count, details.county-fold.sev-2 > summary::after { color: var(--flood-red); }
+details.county-fold > .flood-fold-list { display: grid; gap: var(--space-3); margin: var(--space-3) 0 var(--space-2); }
 @media print {
   .collected { margin: 2px 0 0; font-size: 12px; }
   .footer-notice { margin-top: var(--space-6); break-inside: avoid; }
@@ -398,6 +410,9 @@ details.flood-fold > .flood-fold-list { display: grid; gap: var(--space-3); marg
   :root[data-theme="dark"] .card { box-shadow: 0 0 0 1px color-mix(in srgb, #e8dfcf 8%, transparent), 0 4px 14px #0009; }
   /* links and accents a touch lighter on the lighter panels, to keep 4.5:1 */
   :root[data-theme="dark"] :is(.b-detail, .alert) { --color-accent: #ea9862; }
+  /* Cards under a fold a step darker than the bar (option A, John, November 30th 2026), so a
+     long list of alerts doesn't fill the screen with the brighter brown. */
+  :root[data-theme="dark"] .flood-fold-list .alert { --alert-bg: #3a2618; }
   :root[data-theme="dark"] .b-detail { background: #403b35; }
   :root[data-theme="dark"] .b-detail-inline { background: #403b35; box-shadow: inset 3px 0 0 var(--color-accent), 0 4px 14px #0009; }
   :root[data-theme="dark"] .b-detail .card-kicker { color: var(--color-accent-700); }

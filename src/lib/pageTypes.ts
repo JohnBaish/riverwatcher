@@ -26,7 +26,7 @@ export type PageMeta = {
   combinations: Combination[]
 }
 
-export type Combination = { name: string; slug: string; about: string; refs: string[] }
+export type Combination = { name: string; slug: string; about: string; floodOrder: string[]; refs: string[] }
 
 export type AreaChoice = { name: string; slug: string; os: string }
 

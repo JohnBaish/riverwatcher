@@ -113,6 +113,19 @@ lookup for all 105 Bucks and Wilts gauges; Chromium at 1200px and 390px with tou
 combined areas, Berkshire and the chooser): the card on combined areas only, no errors (bar the analytics script,
 absent locally), no sideways scrolling.
 
+**Then (same branch), flood warnings grouped by county (John):** in combined areas, regions and England, a folded bar
+also says where ("In Dorset, Oxfordshire and Wiltshire"), and opens to a second fold for each county ("Wiltshire · TWO
+FLOOD ALERTS", 46px, arrow at the end); one county only: the cards straight away. Each warning's county is its nearest
+gauge's (`floodCounties`, `nearestGauge` in `area.ts`). Order (`countyOrder`): a combined area's own `floodOrder` (John's
+choice, option 2: Central Southern England sweeps along the coast from the west and back across the north: Dorset, Isle of
+Wight, Hampshire, West Sussex, Surrey, Berkshire, Buckinghamshire, Oxfordshire, Wiltshire; the other two follow the same
+sweep), checked at build to name every county; regions and England: regions north to south, then west to east. Dark mode:
+the bar keeps `#5a3419`, cards under it `#3a2618` (option A). `FloodList`'s `counties`, `andList` in `words.ts`, styles
+`details.county-fold`. **Verified:** checks 140 + 177 (new: the order both ways, a warning's county, "and" lists, the
+agreed order), `tsc -b`, lint, build; Chromium at 1200px and 390px with touch, light and dark, tonight's real alerts (four
+in Central Southern England, 26 in England, North West England, Cumbria, S Hants, Dorset, IoW): bars, county folds and cards
+open with a tap or click, no errors, no sideways scrolling.
+
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
 A Home Screen icon (`public/apple-touch-icon.png`, drawn from the favicon, John's choice, made in clockwheel's `design/home-icons/`), the short name and a web app manifest (start "/"), so "Add to Home Screen" on an iPhone offers the short name and opens the front page (house style §7; tried first on Trainchecker). Checks and build clean. Not checked: a real iPhone.
