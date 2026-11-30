@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### November 30th 2026: each flood area's description under its name (branch `claude/dreamy-archimedes-cji64y`, not merged; Claude Code)
+### November 30th 2026: each flood area's description under its name (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John (after a mock-up, option A):** the EA's description of each flood area under its alert's or warning's name, on
 its own ("Rivers Lim, Char, Winniford, Simene, Brit, Asker, Mangerton and Bride."); and the bar's lines all starting under
@@ -124,6 +124,7 @@ Buckinghamshire in Central Southern England); the page built from a scratch copy
 areas near Guildford, Aylesbury and Hook), at 1200px and 390px with touch, light and dark: the wording, the line starting
 under the name in ordinary weight, Change beside the name, no errors, no sideways scrolling. Found: the Upper River Wey
 alert's middle is nearest a gauge in Hampshire (near Alton), so it goes under Hampshire, not Surrey (the nearest-gauge rule).
+**Merged** to `main` at John's word (fast-forward; checks 141 + 180, `tsc -b` and build clean first).
 ### November 30th 2026: Central Southern England and "About this combined area" (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John:** a third combined area, **Central Southern England** (his choice of Claude's names; generic, though
