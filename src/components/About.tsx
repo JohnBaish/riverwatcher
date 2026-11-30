@@ -1,4 +1,15 @@
-// "About these figures" (SPEC §9, agreed by John on November 2nd) and the credits (§10).
+// "About these figures" (SPEC §9, agreed by John on November 2nd), "About this combined
+// area" (SPEC §8.5, John, November 30th 2026) and the credits (§10).
+
+/** What a combined area is made up of, shown just before "About these figures". */
+export function AboutCombination({ text }: { text: string }) {
+  return (
+    <section className="card about" data-noprint>
+      <h3>About this combined area</h3>
+      <p>{text}</p>
+    </section>
+  )
+}
 
 export function AboutFigures() {
   return (

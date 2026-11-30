@@ -22,7 +22,7 @@ for (const g of gauges) {
   if (c) out[g.ref] = c
 }
 const names = new Set(Object.values(out))
-for (const combo of COMBINATIONS) for (const c of combo.councils) {
+for (const combo of COMBINATIONS) for (const c of combo.councils ?? []) {
   if (!names.has(c)) throw new Error(`No gauge is in "${c}" (${combo.name}). Council names: ${[...new Set(shapes.map((s) => s.fields.NAME))].filter((n) => n.includes(c.split(' ')[0])).join('; ')}`)
 }
 writeFileSync(join(data, 'gauge-councils.json'), JSON.stringify({
@@ -32,5 +32,5 @@ writeFileSync(join(data, 'gauge-councils.json'), JSON.stringify({
 console.log(`${Object.keys(out).length} of ${gauges.length} gauges have a council area.`)
 for (const combo of COMBINATIONS) {
   console.log(`\n${combo.name}:`)
-  for (const c of combo.councils) console.log(`  ${c}: ${gauges.filter((g) => out[g.ref] === c).length} gauges`)
+  for (const c of combo.councils ?? []) console.log(`  ${c}: ${gauges.filter((g) => out[g.ref] === c).length} gauges`)
 }

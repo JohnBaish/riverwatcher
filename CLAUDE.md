@@ -94,6 +94,25 @@ Scope (decided by John):
 
 ## Log
 
+### November 30th 2026: Central Southern England and "About this combined area" (branch `claude/dreamy-archimedes-cji64y`, not merged; Claude Code)
+
+**John:** a third combined area, **Central Southern England** (his choice of Claude's names; generic, though
+made for one public service broadcaster): all of Berkshire, Dorset, Hampshire, the Isle of Wight, Oxfordshire,
+West Sussex and Wiltshire (with Swindon); Guildford, Surrey Heath and Waverley in Surrey; and the Aylesbury,
+Buckingham and Bletchley, and Mid Buckinghamshire constituencies. And every combined area gets "About this
+combined area" before "About these figures", with his approved wording (in `combinations.ts`), ending with the
+gauge and flood-alert sentences. **What:** a combination can now list counties (gauges.json, as the county
+views), council areas and constituencies (`combinationRefs`); each gauge's constituency from OS Boundary-Line
+(September 2026 edition, checksum matched OS's, not kept): `scripts/lib/constituencies.ts`,
+`npm run constituencies`, data repo `gauge-constituencies.json` (`abf4892`; all 2,888 gauges; the code on
+`main` ignores it). `AboutCombination` in `About.tsx`, shown from `App.tsx`. SPEC §8.5. Central Southern
+England: 466 gauges shown; it contains every gauge in the other two. **Verified:** checks 140 + 172 (new: county,
+council or constituency; a misspelt name or a missing file stops the build; every "About" ends with the agreed
+sentences; the area's counties and sample gauges), `tsc -b`, lint, build; the constituencies agree with an ONS
+lookup for all 105 Bucks and Wilts gauges; Chromium at 1200px and 390px with touch, light and dark (the three
+combined areas, Berkshire and the chooser): the card on combined areas only, no errors (bar the analytics script,
+absent locally), no sideways scrolling.
+
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
 A Home Screen icon (`public/apple-touch-icon.png`, drawn from the favicon, John's choice, made in clockwheel's `design/home-icons/`), the short name and a web app manifest (start "/"), so "Add to Home Screen" on an iPhone offers the short name and opens the front page (house style §7; tried first on Trainchecker). Checks and build clean. Not checked: a real iPhone.

@@ -16,7 +16,8 @@
     "fill-days": "node scripts/fill-days.ts",
     "collect": "node scripts/collect.ts",
     "places": "node scripts/build-places.ts",
-    "councils": "node scripts/build-councils.ts"
+    "councils": "node scripts/build-councils.ts",
+    "constituencies": "node scripts/build-constituencies.ts"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

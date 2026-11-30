@@ -14,7 +14,7 @@ import {
 } from '../src/lib/view.ts'
 import { areaFloods, areaGauges, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, yearsUnusual } from '../src/lib/area.ts'
 import { hashOf, parseHash } from '../src/lib/route.ts'
-import { COMBINATIONS } from './lib/combinations.ts'
+import { COMBINATIONS, combinationRefs } from './lib/combinations.ts'
 import { councilName } from './lib/councils.ts'
 import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
 import { deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
@@ -241,6 +241,18 @@ eq('combination: its gauges, across counties, leaving out quiet ones', areaGauge
 eq('combination: the summary says "this combined area"', areaSummary('S Hants, Dorset, IoW', [ag('a', hj('low', 20)), ag('b', hj('low', 15)), ag('c', hj('normal', 50))], c, 'in this combined area')[0],
   'Most rivers in this combined area are low for late October.')
 eq('combination: none without its list', areaGauges(area, 'combination').length, 0)
+{
+  // A combination by county, council area and constituency (John, November 30th 2026).
+  const gs = [{ ref: 'w', county: 'Wiltshire' }, { ref: 'g', county: 'Surrey' }, { ref: 'k', county: 'Surrey' },
+    { ref: 'a', county: 'Buckinghamshire' }, { ref: 'y', county: 'Buckinghamshire' }, { ref: 'x', county: null }]
+  const cn = { w: 'Swindon', g: 'Guildford', k: 'Elmbridge', a: 'Buckinghamshire', y: 'Buckinghamshire' }
+  const pc = { w: 'Swindon North', g: 'Godalming and Ash', k: 'Esher and Walton', a: 'Aylesbury', y: 'Wycombe' }
+  const def = { name: 'Test', counties: ['Wiltshire'], councils: ['Guildford'], constituencies: ['Aylesbury'], about: '' }
+  eq('combination: by county, council area or constituency', combinationRefs(def, gs, cn, pc), ['w', 'g', 'a'])
+  eq('combination: a name no gauge is in stops the build', (() => { try { combinationRefs({ ...def, constituencies: ['Aylesbry'] }, gs, cn, pc); return 'built' } catch { return 'stopped' } })(), 'stopped')
+  eq('combination: constituencies without their file stop the build', (() => { try { combinationRefs(def, gs, cn, null); return 'built' } catch { return 'stopped' } })(), 'stopped')
+  eq('combination: every "About" ends with the agreed two sentences', COMBINATIONS.every((c) => c.about.endsWith('A gauge is included if it stands inside one of these areas. A flood alert or warning is included if the river gauge nearest to the middle of its flood area is in this combined area.')), true)
+}
 eq("council names without OS's bookkeeping", ['Reading (B)', 'South Oxfordshire District', 'Basingstoke and Deane District (B)', 'Isle of Wight', 'City of Portsmouth (B)'].map(councilName),
   ['Reading', 'South Oxfordshire', 'Basingstoke and Deane', 'Isle of Wight', 'City of Portsmouth'])
 eq('area: a flood warning goes with its nearest gauge', areaFloods([fl(51, -1.01)], area, (x) => x.county === 'Berkshire').length, 1)
@@ -290,13 +302,22 @@ if (existsSync(new URL('gauges.json', dataDir))) {
   eq('England counts every gauge with a region', areaGauges(p.gauges, 'england').length, p.gauges.filter((x) => x.region && !x.quiet).length)
   // The curated combinations (SPEC §8.5), when the council file is there.
   if (p.meta.combinations.length) {
-    eq('both combinations, by name', p.meta.combinations.map((x) => [x.name, x.slug]), COMBINATIONS.map((x) => [x.name, x.name === 'Berks, N Hants, S Oxon' ? 'berks-n-hants-s-oxon' : 's-hants-dorset-iow']))
+    eq('the three combinations, by name', p.meta.combinations.map((x) => [x.name, x.slug]),
+      [['Berks, N Hants, S Oxon', 'berks-n-hants-s-oxon'], ['S Hants, Dorset, IoW', 's-hants-dorset-iow'], ['Central Southern England', 'central-southern-england']])
     const byRef = new Map(p.gauges.map((x) => [x.ref, x]))
     const combo = (i: number) => p.meta.combinations[i].refs.map((r) => byRef.get(r)!)
     eq('Berks, N Hants, S Oxon: Reading and Caversham Lock in it', ['Reading', 'Caversham Lock'].every((nm) => combo(0).some((x) => x.name === nm)), true)
     eq('Berks, N Hants, S Oxon: only Berkshire, Hampshire and Oxfordshire', [...new Set(combo(0).map((x) => x.county))].sort(), ['Berkshire', 'Hampshire', 'Oxfordshire'])
     eq('S Hants, Dorset, IoW: only Hampshire, Dorset and the Isle of Wight', [...new Set(combo(1).map((x) => x.county))].sort(), ['Dorset', 'Hampshire', 'Isle of Wight'])
     eq('no gauge in both combinations', combo(0).some((x) => combo(1).includes(x)), false)
+    const cse = combo(2)
+    eq('Central Southern England: the right counties', [...new Set(cse.map((x) => x.county))].sort(),
+      ['Berkshire', 'Buckinghamshire', 'Dorset', 'Hampshire', 'Isle of Wight', 'Oxfordshire', 'Surrey', 'West Sussex', 'Wiltshire'])
+    const all = (county: string) => p.gauges.filter((x) => x.county === county).every((x) => cse.includes(x))
+    eq('Central Southern England: all of each whole county', ['Berkshire', 'Dorset', 'Hampshire', 'Isle of Wight', 'Oxfordshire', 'West Sussex', 'Wiltshire'].every(all), true)
+    eq('Central Southern England: Swindon, Guildford and Aylesbury in it', ['Lower Stratton', 'Aylesbury Thame', 'Bearbrook'].every((nm) => cse.some((x) => x.name === nm)), true)
+    eq('Central Southern England: not Wycombe or Elmbridge', ['High Wycombe', 'Wycombe Hugh'].some((nm) => cse.some((x) => x.name === nm)), false)
+    eq('Central Southern England: has both other combinations in it', [combo(0), combo(1)].every((c) => c.every((x) => cse.includes(x))), true)
     const texts = p.meta.combinations.flatMap((x) => { const gs = areaGauges(p.gauges, 'combination', undefined, x.refs); return [...areaSummary(x.name, gs, actx), ...gs.map((y) => rankLine(y, actx) ?? '')] })
     eq('combinations: no "undefined", "null" or "NaN"', texts.some((t) => /undefined|null|NaN/.test(t)), false)
   }

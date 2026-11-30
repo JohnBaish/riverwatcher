@@ -3,7 +3,7 @@ import meta from 'virtual:riverwatcher/meta'
 import { staleText, updatedText } from './lib/freshness.ts'
 import { district } from './lib/postcode.ts'
 import { hashOf, parseHash, savedChoice, type Route } from './lib/route.ts'
-import { AboutFigures, Credits } from './components/About.tsx'
+import { AboutCombination, AboutFigures, Credits } from './components/About.tsx'
 import { Chooser } from './components/Chooser.tsx'
 import { PostcodeView } from './components/PostcodeView.tsx'
 import { AreaView } from './components/AreaView.tsx'
@@ -62,6 +62,7 @@ export default function App() {
   // The visitor's clock when the page opened (the figures don't change while it's open).
   const [now] = useState(() => new Date())
   const stale = view ? staleText(meta.made, now) : null
+  const combo = route.kind === 'combination' ? meta.combinations.find((x) => x.slug === route.slug) : undefined
   return (
     <>
       <nav className="nav" data-noprint>
@@ -79,6 +80,7 @@ export default function App() {
             : route.kind === 'england' ? <AreaView kind="england" />
             : <Chooser />}
         </SafetyNet>
+        {view && combo && <AboutCombination text={combo.about} />}
         {view && <AboutFigures />}
         {/* The credits are printed (fresh look 5.1); the rest of the footer isn't. */}
         <footer className="footer-notice">

@@ -307,6 +307,18 @@ its word; each arm checked with the dataviz validator in light and dark.
    list); every sentence in a combination says "in this combined area", the heading keeps its
    name (John). A council named there that no gauge is in stops the
    build.
+   *November 30th 2026 (John):* a third, "Central Southern England" (John's choice of Claude's
+   names; generic, though made for one broadcaster): all of Berkshire, Dorset, Hampshire, the
+   Isle of Wight, Oxfordshire, West Sussex and Wiltshire (by each gauge's county, as the county
+   views); the Guildford, Surrey Heath and Waverley council areas in Surrey; and the Aylesbury,
+   Buckingham and Bletchley, and Mid Buckinghamshire parliamentary constituencies (2024
+   boundaries). A combination can now list counties, council areas and constituencies; each
+   gauge's constituency is in the data repo's `gauge-constituencies.json`
+   (`npm run constituencies`, from Boundary-Line). Every combined area also gets "About this
+   combined area" just before "About these figures", saying what it's made up of (each text,
+   John's approval, is in `combinations.ts`), ending: "A gauge is included if it stands inside
+   one of these areas. A flood alert or warning is included if the river gauge nearest to the
+   middle of its flood area is in this combined area."
 
 ## 9. "About these figures" (Agreed, John, November 2nd 2026)
 

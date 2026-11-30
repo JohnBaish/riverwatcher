@@ -20,12 +20,13 @@ export type PageMeta = {
    *  regions north to south. `os` is the name in gauges.json; `name` the one shown. */
   counties: AreaChoice[]
   regions: AreaChoice[]
-  /** The combined areas (SPEC §8.5): each a named group of council areas, with the
-   *  gauges in it worked out at build time (scripts/lib/combinations.ts). */
+  /** The combined areas (SPEC §8.5): each a named group of counties, council areas and
+   *  constituencies, with the gauges in it worked out at build time
+   *  (scripts/lib/combinations.ts), and its "About this combined area" text. */
   combinations: Combination[]
 }
 
-export type Combination = { name: string; slug: string; refs: string[] }
+export type Combination = { name: string; slug: string; about: string; refs: string[] }
 
 export type AreaChoice = { name: string; slug: string; os: string }
 
