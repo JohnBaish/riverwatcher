@@ -26,3 +26,17 @@ Whitewater and River Hart: one county each, as now.
 
 **Limits:** areas smaller than the 250 m grid (Keswick Campsite) need a finer grid or their middle;
 the conversion to the grid is good to a few metres; slivers would need a minimum share.
+
+## Part 2: real overlap or drawing mismatch? (same evening)
+
+John: an alert goes under its main county, with "Also stretches into …" for others, so county counts add
+up; and whether to mention an alert in a combined area at all is about how much of it is really inside.
+`trial2.ts` samples every 100 m (one hectare a point) and measures how far each other county's share
+reaches beyond the border; `maps.png` shows four. The slivers (a riverbank drawn slightly differently by
+the EA and OS) have no land more than 200 m in: Upper River Wey into West Sussex (8 ha, all within 68 m),
+River Whitewater and River Hart into Berkshire (6 ha), Rivers Kent and Bela into Lancashire (2 ha), Severn
+Vyrnwy confluence into Wales (1 ha), Lower River Lune into Cumbria (10 ha, 2 ha more than 200 m in). The
+real ones have 7 ha or more beyond 200 m, even when small: West Dorset into Devon (7 ha, at Uplyme on the
+Lim), Rivers Otter and Sid into Somerset (10 ha), Upper Bristol Avon into Gloucestershire (104 ha).
+Suggested rule: another county (or a combined area) counts when at least 5 hectares of the flood area's
+land lies more than 200 m inside it.
