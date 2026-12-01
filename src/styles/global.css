@@ -456,3 +456,12 @@ details.county-fold > .flood-fold-list { display: grid; gap: var(--space-3); mar
 /* The gauge named on a flood card (John, December 2nd 2026): its name taps through like a link. */
 .link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .alert.sev-1 .link-button { color: inherit; }
+/* Option C (John, December 2nd 2026): a small panel at the foot of the card, striped in the gauge's colour. */
+.flood-gauge { margin: 12px 0 10px; padding: 10px 12px; border-radius: 12px; border-left: 6px solid var(--fg-stripe, var(--j-high)); background: rgba(255, 255, 255, 0.7); }
+.flood-gauge[data-j="very-high"] { --fg-stripe: var(--j-vhigh); }
+.flood-gauge[data-j="high"] { --fg-stripe: var(--j-high); }
+.fg-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-neutral-700); margin-bottom: 4px; }
+.fg-name { font-weight: 700; color: var(--color-text); }
+.alert.sev-1 .flood-gauge { background: rgba(0, 0, 0, 0.2); }
+.alert.sev-1 .fg-kicker, .alert.sev-1 .fg-name { color: inherit; }
+@media screen { :root[data-theme="dark"] .flood-gauge { background: color-mix(in srgb, var(--fg-stripe) 22%, transparent); } }

@@ -109,6 +109,14 @@ England): every line reads as agreed, a tap on Keswick Campsite opens its detail
 sideways scrolling (`design/previews/flood-gauge/`). The EA asked the run here to slow down 12 times (HTTP 429); it waited
 and carried on.
 
+**Then (same branch), John chose option C** from mock-ups A (a stripe), B (the gauge's coloured label) and C
+(`design/previews/flood-gauge-styles/`): a small panel at the foot of the card, striped in the gauge's colour, headed "A GAUGE
+IN THIS AREA", then the name (bold, tapping through) · "Very high for early December" (the label as the gauge's own).
+`.flood-gauge` in `global.css`: nearly white in light mode (the mock-up's tint looked grey on the alert's pink), tinted in
+dark, darker on a severe warning's red with cream text. **Verified:** checks 162 + 219, `tsc -b`, build; Cumbria and CA12 at
+1200px and 390px with touch, light and dark, and a severe warning's colours (the class changed in the browser): the panel,
+the tap opening the gauge, no errors, no sideways scrolling (`design/previews/flood-gauge/c-*.png`).
+
 ### December 1st and 2nd 2026: flood alerts placed by their flood area's outline (branch `flood-outlines`, merged; Claude Code)
 
 **John:** go ahead with the outline rule agreed after the trial; then, from the mock-up: the card names every county

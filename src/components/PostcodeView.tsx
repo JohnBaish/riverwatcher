@@ -93,9 +93,11 @@ function FloodCard({ f, line, gauge }: { f: Flood; line?: string | null; gauge?:
       {about && <p className="area-about">{about}</p>}
       {line && <p className="area-about area-also">{line}</p>}
       {gauge && (
-        <p className="area-about flood-gauge">
-          A gauge in this area: {gauge.tap ? <button type="button" className="link-button" onClick={gauge.tap}>{gauge.g.name}</button> : gauge.g.name} ({gauge.label})
-        </p>
+        // A small panel striped in the gauge's own colour (John, December 2nd 2026, option C).
+        <div className="flood-gauge" data-j={gauge.kind}>
+          <div className="fg-kicker">A gauge in this area</div>
+          <span className="fg-name">{gauge.tap ? <button type="button" className="link-button" onClick={gauge.tap}>{gauge.g.name}</button> : gauge.g.name}</span> · {gauge.label}
+        </div>
       )}
       <p>
         {when && <>Issued at {clock(when)} {today ? 'today' : `on ${weekday(when)}`}. </>}
