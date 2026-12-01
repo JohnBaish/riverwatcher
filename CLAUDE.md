@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### December 2nd 2026: one gauge named on each flood card (branch `flood-gauge`, not merged; Claude Code)
+### December 2nd 2026: one gauge named on each flood card (branch `flood-gauge`, merged; Claude Code)
 
 **John:** option A (the gauge inside the flood area highest for the time of year), left off when none is high, the line
 "A gauge in this area: Caton (very high for early December)", the bracket copying the gauge's own label. **What:**
@@ -116,6 +116,7 @@ IN THIS AREA", then the name (bold, tapping through) · "Very high for early Dec
 dark, darker on a severe warning's red with cream text. **Verified:** checks 162 + 219, `tsc -b`, build; Cumbria and CA12 at
 1200px and 390px with touch, light and dark, and a severe warning's colours (the class changed in the browser): the panel,
 the tap opening the gauge, no errors, no sideways scrolling (`design/previews/flood-gauge/c-*.png`).
+**Merged** to `main` at John's word (fast-forward; checks 162 + 219, `tsc -b` and build clean first).
 
 ### December 1st and 2nd 2026: flood alerts placed by their flood area's outline (branch `flood-outlines`, merged; Claude Code)
 
