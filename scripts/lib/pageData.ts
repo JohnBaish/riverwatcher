@@ -10,6 +10,7 @@ import type { Flood, LatestLine } from './collect.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './combinations.ts'
 import { LEFT_OUT, type HeldReason } from './gauges.ts'
 import { behaveLikeRivers } from './heldCheck.ts'
+import { withoutSpikes } from './days.ts'
 import { dayOfYear, judge, levelsFor, metresOf, percentBelow, sinceYear, TABLE_STEP_DAYS, wordFor, type History, type Word } from './history.ts'
 import type { PageDaily, PageGauge, PageHours, PageJudgement, PageMeta } from '../../src/lib/pageTypes.ts'
 
@@ -115,6 +116,27 @@ export const freed: string[] = []
 /** Gauges whose history was set aside by `historyFits` in the last build (for the notes). */
 export const unfitting: string[] = []
 
+/** Millimetres: the smallest drop that can make an hourly figure faulty (`spikes` in days.ts). */
+const SPIKE_MIN_MM = 200
+
+/** A day file with single faulty drops taken out of its hourly figures, and its usual level
+ *  worked out again from them when the stored one is far outside them (Reading's November
+ *  24th 2026 was 4.97 m, from one faulty reading, on a day between 6.74 m and 6.79 m; John,
+ *  December 1st 2026). Days stored before the collector left such drops out are mended here,
+ *  without changing the files. */
+export function cleanDay<T extends { gauges: Record<string, { u?: number | null; h?: (number | null)[] }> }>(f: T): T {
+  for (const g of Object.values(f.gauges)) {
+    if (!g.h) continue
+    g.h = withoutSpikes(g.h, SPIKE_MIN_MM)
+    const v = g.h.filter((x): x is number => x !== null)
+    if (g.u != null && v.length >= 12) {
+      const lo = Math.min(...v), hi = Math.max(...v)
+      if (g.u < lo - SPIKE_MIN_MM || g.u > hi + SPIKE_MIN_MM) g.u = Math.round((lo + hi) / 2)
+    }
+  }
+  return f
+}
+
 export const slugOf = (name: string) => name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 /** "West Midlands", not "West Midlands ceremonial county" (as Hindcaster's). */
 export const shownCounty = (name: string) => name.replace(/ ceremonial county$/, '')
@@ -153,7 +175,7 @@ export function pageData(dir = dataDir()): PageData {
   const date = ukDate(latest.made)
 
   const dayFiles = readdirSync(join(dir, 'days')).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort()
-  const day = (d: string): DayFile | null => (dayFiles.includes(`${d}.json`) ? read<DayFile>(join('days', `${d}.json`)) : null)
+  const day = (d: string): DayFile | null => (dayFiles.includes(`${d}.json`) ? cleanDay(read<DayFile>(join('days', `${d}.json`))) : null)
   const histories = new Map<string, History>()
   for (const g of gauges) {
     const f = join(dir, 'history', `${g.ref}.json`)
@@ -161,7 +183,7 @@ export function pageData(dir = dataDir()): PageData {
   }
   // The level each gauge reads now, from the day files with hourly figures (the live feed,
   // always in the gauge's current zero point): the band a figure must fall in to be believed.
-  const recent = dayFiles.slice(-42).map((f) => read<DayFile>(join('days', f)))
+  const recent = dayFiles.slice(-42).map((f) => cleanDay(read<DayFile>(join('days', f))))
   const bands = new Map<string, [number, number]>()
   for (const g of gauges) {
     const v = recent.flatMap((f) => f.gauges[g.ref]?.h ?? []).filter((x): x is number => x !== null)
@@ -186,6 +208,7 @@ export function pageData(dir = dataDir()): PageData {
   const doy = dayOfYear(date)
   // Today's hours so far (data/today.json, from the collector), after the last day file.
   const todayFile = existsSync(join(dir, 'today.json')) ? read<{ date: string; gauges: Record<string, (number | null)[]> }>('today.json') : null
+  if (todayFile) for (const ref of Object.keys(todayFile.gauges)) todayFile.gauges[ref] = withoutSpikes(todayFile.gauges[ref], SPIKE_MIN_MM)
   const lastDay = dayFiles[dayFiles.length - 1].slice(0, 10)
   const withToday = todayFile && todayFile.date === addDays(lastDay, 1)
   const lastFile = withToday ? todayFile.date : lastDay

@@ -17,7 +17,7 @@ import { hashOf, parseHash } from '../src/lib/route.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './lib/combinations.ts'
 import { councilName } from './lib/councils.ts'
 import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
-import { deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
+import { cleanDay, deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
 import type { History } from './lib/history.ts'
 import { andList } from '../src/lib/words.ts'
 
@@ -278,6 +278,12 @@ eq('combination: none without its list', areaGauges(area, 'combination').length,
     const def = { name: 'T', counties: ['Dorset'], councils: ['Guildford', 'Waverley'], constituencies: ['Aylesbury'], about: '', floodOrder: [] }
     eq('part counties: the line for each, whole counties none, a stray gauge adds no name', partCounties(def, ['a', 'b', 'd', 'f', 'x'], gs, cn, pc),
       { Surrey: 'Only Guildford and Waverley are in this combined area.', Bucks: 'Only the Aylesbury constituency is in this combined area.', Oxon: 'Only part of Oxon is in this combined area.' })
+  }
+  // A stored day spoilt by one faulty reading is mended when the page is built (December 1st 2026).
+  {
+    const h = [6738, 6741, 6744, 6747, 6749, 6749, 6750, 6750, 6750, 6749, 6749, 6763, 6775, 6782, 6786, 5876, 6782, 6776, 6773, 6766, 6756, 6749, 6743, 6738]
+    const d = cleanDay({ gauges: { '2200TH': { u: 4967, h: [...h] }, ok: { u: 6760, h: [...h.slice(0, 15), 6780, ...h.slice(16)] } } })
+    eq('cleanDay: the faulty hour gone, the day worked out again; a good day untouched', [d.gauges['2200TH'].h![15], d.gauges['2200TH'].u, d.gauges.ok.u], [null, 6762, 6760])
   }
   // Each flood area's description under its name (John, November 30th 2026).
   eq('flood area descriptions: tidied, or none', [

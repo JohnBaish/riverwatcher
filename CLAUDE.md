@@ -94,6 +94,20 @@ Scope (decided by John):
 
 ## Log
 
+### December 1st 2026: single faulty drops left out (branch `claude/dreamy-archimedes-cji64y`, not merged; Claude Code)
+
+**John:** yes to fixing the spike on Reading's chart. **Found:** on November 24th one hourly figure was 5.88 m between
+6.79 m and 6.78 m, and the day's usual level 4.97 m (so one 15-minute reading near 3.15 m). **What:** `spikes`,
+`withoutSpikes` and `cleanReadings` in `days.ts`: a figure that drops below both neighbours by more than six times the
+series' typical step (never less than 20 cm) while they agree is left out. Only drops: rises and falls back within an
+hour are real at tidal gauges (the Severn bore at Gloucester and Epney, Paull, Fiddlers Ferry, Brentford) and flashy
+brooks, which a rule both ways would have cut (640 cases, mostly those). The collector cleans each gauge's readings before
+the hourly figures and the day's level; the build mends stored days (`cleanDay` in `pageData.ts`: faulty hours out, the
+day's level worked out again when far outside its hours) and today's hours, without changing the files. Across all 3.47
+million stored hourly figures: 158 drops in 81 gauges (Trenear 3.60 m to −22.32 m and back; Reading's). **Verified:**
+checks 148 + 181 (new: Reading's real hours, a bore-shaped rise kept, a lasting fall kept, a small dip kept, gaps, the
+day's level with and without the fix), `tsc -b`, lint, build; RG4 at 1200px and 390px with touch: Reading's two-week and
+six-week charts without the spike, now scaled 6.7 m to 6.9 m; no errors, no sideways scrolling.
 ### December 1st 2026: more historical context in words, ideas (notes only, straight to `main`; Claude Code)
 
 John asked for sentences beyond "for the time of year" and the record. Tried on today's data:

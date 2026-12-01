@@ -16,7 +16,7 @@ import {
   type Day, type History,
 } from './lib/history.ts'
 import { englishName, normRiver } from './lib/rivers.ts'
-import { daysFromReadings, hourlyAverages, usualOfReadings } from './lib/days.ts'
+import { cleanReadings, daysFromReadings, hourlyAverages, spikes, usualOfReadings } from './lib/days.ts'
 import { fetchDayRows, todayHours, addSamples, flatOrStuck, floodsInForce, floodsOrLast, isSilent, latestLine, readingsByMeasure } from './lib/collect.ts'
 
 let passed = 0
@@ -381,6 +381,24 @@ if (existsSync(listFile)) {
   const failed = await getText(`http://127.0.0.1:${port}/`, 3, 5000, 50).then(() => 'answered', (e: Error) => e.message)
   check('429 every time: fails after its tries', failed.endsWith('HTTP 429') && calls === -7, failed)
   server.close()
+}
+
+// Single faulty drops (John, December 1st 2026; `spikes` in days.ts). Reading's real hours on
+// November 24th 2026 (mm), with one faulty hour at 5,876.
+{
+  const reading = [6738, 6741, 6744, 6747, 6749, 6749, 6750, 6750, 6750, 6749, 6749, 6763, 6775, 6782, 6786, 5876, 6782, 6776, 6773, 6766, 6756, 6749, 6743, 6738]
+  eq('a faulty drop is found (Reading, November 24th 2026)', [...spikes(reading, 200)], [15])
+  eq('a sudden rise and fall is kept (a tidal bore, a flashy brook)', [...spikes([2390, 2395, 3138, 2386, 2390], 200)], [])
+  eq('a fall that stays down is kept (a sluice lowered)', [...spikes([900, 905, 400, 402, 401], 200)], [])
+  eq('a small dip is kept', [...spikes([900, 905, 760, 902, 901], 200)], [])
+  eq('gaps are skipped over', [...spikes([6780, 6781, 6782, null, 5876, null, 6782, 6783, 6781], 200)], [4])
+  const t = (h: number, m = 0) => `2026-11-24T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00Z`
+  const rs: [string, number][] = []
+  for (let h = 0; h < 24; h++) for (const m of [0, 15, 30, 45]) rs.push([t(h, m), 6.75])
+  rs.splice(60, 1, [t(15, 0), 3.148])
+  const clean = cleanReadings(rs)
+  eq('the faulty reading is left out before the day is worked out', [clean.length, usualOfReadings(clean, '2026-11-24')], [95, 6.75])
+  eq('without the fix, the day would read 4.95 m', usualOfReadings(rs, '2026-11-24'), 4.949)
 }
 
 console.log(`${passed} passed${failures.length ? `, ${failures.length} failed:` : '.'}`)

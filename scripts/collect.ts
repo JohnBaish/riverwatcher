@@ -18,7 +18,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { FM, getJson, getText, lastPart, parseCsv, sleep } from './lib/ea.ts'
-import { hourlyAverages, usualOfReadings } from './lib/days.ts'
+import { cleanReadings, hourlyAverages, usualOfReadings } from './lib/days.ts'
 import { addSamples, fetchDayRows, flatOrStuck, floodsInForce, isSilent, latestLine, mm, todayHours, readingsByMeasure, type Flood, type LatestLine, type State, floodsOrLast } from './lib/collect.ts'
 
 const dataDir = process.argv[2] ?? '../riverwatcher-data/data'
@@ -135,8 +135,10 @@ if (!yDay?.from.includes('collector')) {
   if (finished) {
     const per = readingsByMeasure(rows, new Set(byMeasure.keys()))
     const day: DayFile = yDay ?? { date: yesterday, made: now.toISOString(), from: [], gauges: {} }
-    for (const [measure, readings] of per) {
+    for (const [measure, raw] of per) {
       const ref = byMeasure.get(measure)!
+      // Single faulty drops left out first (John, December 1st 2026; `spikes` in days.ts).
+      const readings = cleanReadings(raw)
       const h = hourlyAverages(readings).get(yesterday)
       if (!h) continue
       const u = usualOfReadings(readings, yesterday)

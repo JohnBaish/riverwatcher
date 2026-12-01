@@ -44,3 +44,40 @@ export function daysFromReadings(rows: Record<string, string>[]): Map<string, { 
   for (const [date, v] of per) if (v.length >= MIN_DAY_READINGS) out.set(date, { high: Math.max(...v), low: Math.min(...v) })
   return out
 }
+
+/** The smallest jump, in metres, that can make a reading a spike (John, December 1st 2026). */
+export const SPIKE_MIN = 0.2
+
+/** Which values in a series are single faulty readings: a value that drops below both its
+ *  neighbours by more than the threshold, while the neighbours agree with each other to
+ *  within half of it. Only drops: a river can jump up and straight back down within an hour
+ *  (the Severn bore at Epney and Gloucester, flashy town brooks), but not the other way
+ *  round. Reading's gauge on November 24th 2026: one hour at 5.88 m between 6.79 m and
+ *  6.78 m. The threshold is six times the series' typical step, and never less than `min`
+ *  (in the series' own units). Nulls are skipped. */
+export function spikes(xs: (number | null)[], min: number): Set<number> {
+  const idx = xs.map((x, i) => (x === null ? -1 : i)).filter((i) => i >= 0)
+  const steps = idx.slice(1).map((i, k) => Math.abs((xs[i] as number) - (xs[idx[k]] as number))).sort((a, b) => a - b)
+  const typical = steps.length ? steps[Math.floor(steps.length / 2)] : 0
+  const t = Math.max(min, 6 * typical)
+  const out = new Set<number>()
+  for (let k = 1; k + 1 < idx.length; k++) {
+    const a = xs[idx[k - 1]] as number, x = xs[idx[k]] as number, b = xs[idx[k + 1]] as number
+    if (Math.abs(a - b) < t / 2 && a - x > t && b - x > t) out.add(idx[k])
+  }
+  return out
+}
+
+/** A series with its spikes set to null. */
+export function withoutSpikes(xs: (number | null)[], min: number): (number | null)[] {
+  const s = spikes(xs, min)
+  return s.size ? xs.map((x, i) => (s.has(i) ? null : x)) : xs
+}
+
+/** A gauge's readings ([time, value] in metres) in time order, with single faulty drops left
+ *  out (`spikes`), before the hourly figures and the day's usual level are worked out. */
+export function cleanReadings(readings: [string, number][]): [string, number][] {
+  const sorted = [...readings].sort((a, b) => Date.parse(a[0]) - Date.parse(b[0]))
+  const s = spikes(sorted.map(([, v]) => v), SPIKE_MIN)
+  return s.size ? sorted.filter((_, i) => !s.has(i)) : sorted
+}
