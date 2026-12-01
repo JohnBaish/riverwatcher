@@ -45,3 +45,12 @@ where "Any time of year" says nothing), 140 "Rising".
 **Then (same day):** John: "Rising" doesn't work in that form; call it "Daily rise". The row now
 carries its own figure: "131 cm, the biggest since October 3rd, as far back as Riverwatcher's hourly
 figures go." (Loddiswell) and "158 cm, the biggest since October 25th." (Caton).
+
+**Decided (December 1st 2026, John):**
+- "Daily rise": just the figure, no "biggest since"; comparisons much later (if built, from the
+  archive's 15-minute readings). Claude pointed out the figure is already on the site ("Up 131 cm in
+  the last 24 hours" and the table's "Last 24 hours" column), so a row would repeat it; open.
+- "Last 12 months": option C, built in due course: store each day's highest reading (new days in
+  the collector, the past year filled once from the archive's daily highest), so the row can say
+  "Highest 2.67 m, on March 25th, 21 cm higher than now." Parked until then; the other rows can
+  launch first.

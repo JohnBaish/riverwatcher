@@ -94,6 +94,11 @@ Scope (decided by John):
 
 ## Log
 
+### December 1st 2026: context rows, decisions (notes only, straight to `main`; Claude Code)
+
+John: "Daily rise" as a figure only, comparisons much later; "Last 12 months" parked until option C
+(each day's highest reading stored) is built; the other rows may launch first. In
+`design/context-sentences/README.md`.
 ### December 1st 2026: single faulty drops left out (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John:** yes to fixing the spike on Reading's chart. **Found:** on November 24th one hourly figure was 5.88 m between
