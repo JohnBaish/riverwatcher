@@ -94,6 +94,12 @@ Scope (decided by John):
 
 ## Log
 
+### December 1st 2026: more historical context in words, ideas (notes only, straight to `main`; Claude Code)
+
+John asked for sentences beyond "for the time of year" and the record. Tried on today's data:
+`design/context-sentences/` (ideas, real examples, two scripts). Found: "highest at any time since" needs the recent
+peak, not today's level; Reading's November 24th day file has a 4.97 m figure two metres below its neighbours, which
+extreme-value sentences would need to guard against. Nothing on the site changed.
 ### December 1st 2026: which gauges lie inside each flood area (notes only, straight to `main`; Claude Code)
 
 John asked about linking an alert or warning to the gauges inside its flood area (and the area being viewed), in
