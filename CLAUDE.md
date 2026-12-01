@@ -109,6 +109,19 @@ history), `tsc -b`, lint, build; RG4 (Reading), LA22 (Jeffy Knotts) and TQ7 (Lod
 390px with touch, light and dark: the rows in place, no errors, no sideways scrolling
 (`design/previews/context-lines/`).
 
+**Then (same branch), John:** Jeffy Knotts read "Since: … since 2017" and "Any time of year: Now at its highest …
+since November 2009". Both true but contradictory-looking: "Since" compares the last 24 hours' average (2.30 m),
+"Any time" compared the middle of today's range (2.82 m). Now a peak today or yesterday is compared at the 24-hour
+level, and the line is left out when it names the same year as "Since" (`repeatsSince`). Jeffy Knotts: "since November
+2023"; 778 gauges get the line. Checks 149 + 206.
+
+**Found while checking (same branch, not merged):** the collector took any page of the EA's bulk list shorter than
+10,000 rows as the end. The EA sometimes sends a short page partway (November 30th's first page: 9,951 rows), so 14 day
+files since November 3rd are cut short (November 30th 77 gauges, November 5th 92, November 10th to 12th about 350; the
+run log marks them finished). Fix: only an empty page ends the list (`fetchDayRows`; the EA answers an empty page past
+the end with 200). `scripts/repair-days.ts <data> <dates…>` remakes such days from the live feed (which keeps about
+four weeks). Tried on a copy of the data: the fixed collector made November 30th with 41 pages, 2,853 gauges.
+
 ### December 1st 2026: context rows, decisions (notes only, straight to `main`; Claude Code)
 
 John: "Daily rise" as a figure only, comparisons much later; "Last 12 months" parked until option C

@@ -2,8 +2,8 @@
 //
 // Makes a day file again from the live feed's bulk list, as the collector does (scripts/collect.ts,
 // part 4), replacing what's there. For day files cut short before December 1st 2026, when the
-// collector took a short page from the EA for the end of the list (14 November days, and
-// November 30th with 77 gauges). The live feed keeps about four weeks, so only recent dates can
+// collector took a short page from the EA for the end of the list (13 November days, and
+// November 30th with 77 gauges; 14 days in all). The live feed keeps about four weeks, so only recent dates can
 // be made this way.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
