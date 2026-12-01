@@ -229,8 +229,10 @@ eq('the last 24 hours\' average', average24([['2026-10-29T10:00:00Z', 9], ['2026
 {
   const parse = (t: string) => t.split('\n').filter(Boolean).map((x) => ({ x }))
   const page = (n: number) => Array.from({ length: n }, (_, i) => `r${i}`).join('\n')
-  const ok = await fetchDayRows(async (o) => (o < 20 ? page(10) : page(3)), parse, 10, () => true)
-  eq('a full download: three pages, finished', [ok.pages, ok.rows.length, ok.finished, ok.stopped], [3, 23, true, undefined])
+  const ok = await fetchDayRows(async (o) => (o < 20 ? page(10) : o === 20 ? page(3) : page(0)), parse, 10, () => true)
+  eq('a full download: to the first empty page, finished', [ok.pages, ok.rows.length, ok.finished, ok.stopped], [4, 23, true, undefined])
+  const short = await fetchDayRows(async (o) => (o === 0 ? page(9) : o < 30 ? page(10) : page(0)), parse, 10, () => true)
+  eq('a short page in the middle doesn\'t end the list (November 30th 2026)', [short.pages, short.rows.length, short.finished], [4, 29, true])
   const bad = await fetchDayRows(async (o) => { if (o === 10) throw new Error('HTTP 503'); return page(10) }, parse, 10, () => true)
   eq('a page that still fails: unfinished, with the reason, no error thrown', [bad.pages, bad.finished, bad.stopped], [1, false, 'HTTP 503'])
   let asked = 0

@@ -10,7 +10,7 @@ import type { Flood, LatestLine } from './collect.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './combinations.ts'
 import { LEFT_OUT, type HeldReason } from './gauges.ts'
 import { behaveLikeRivers } from './heldCheck.ts'
-import { anyTime, howOften } from './context.ts'
+import { anyTime, howOften, repeatsSince } from './context.ts'
 import { withoutSpikes } from './days.ts'
 import { dayOfYear, judge, levelsFor, metresOf, percentBelow, sinceYear, TABLE_STEP_DAYS, wordFor, type History, type Word } from './history.ts'
 import type { PageDaily, PageGauge, PageHours, PageJudgement, PageMeta } from '../../src/lib/pageTypes.ts'
@@ -272,7 +272,8 @@ export function pageData(dir = dataDir()): PageData {
     for (const f of yearFiles) { const u = fits(pg.ref, f.gauges[pg.ref]?.u); if (u !== null) v.push([f.date, u]) }
     const th = withToday && todayFile ? (todayFile.gauges[pg.ref] ?? []).filter((x): x is number => x !== null) : []
     if (th.length >= 6) { const u = fits(pg.ref, Math.round((Math.max(...th) + Math.min(...th)) / 2)); if (u !== null && todayFile) v.push([todayFile.date, u]) }
-    pg.anyTime = anyTime(v, histories.get(pg.ref) ?? null)
+    const a = anyTime(v, histories.get(pg.ref) ?? null, pg.now ? (pg.now.mean ?? pg.now.v) : null)
+    pg.anyTime = repeatsSince(a, pg.since) ? null : a
   }
 
   const daily: PageDaily['g'] = {}

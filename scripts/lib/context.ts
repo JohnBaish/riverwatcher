@@ -20,11 +20,17 @@ export type AnyTime = { peak: string; ongoing: boolean; since: string | null }
  *  first in the daily levels after the history ends, then week by week back through the history.
  *  `since` null means never ("since records began"; only with a history). Null when there's too
  *  little to go on, or when it was matched less than six months before. `daily` is [date, mm]
- *  in date order, the newest last (today's figure so far may be the last). */
-export function anyTime(daily: [string, number][], h: History | null): AnyTime | null {
+ *  in date order, the newest last (today's figure so far may be the last). `now`: the level the
+ *  judgement uses, compared instead when the peak is today or yesterday. */
+export function anyTime(daily: [string, number][], h: History | null, now: number | null = null): AnyTime | null {
   const recent = daily.slice(-PEAK_DAYS)
   if (recent.length < PEAK_MIN_DAYS) return null
-  const peak = recent.reduce((a, b) => (b[1] > a[1] ? b : a))
+  let peak = recent.reduce((a, b) => (b[1] > a[1] ? b : a))
+  const ongoing = peak[0] >= daily[daily.length - 2][0]
+  // A peak today or yesterday is said as "now", so it's compared at the level the judgement and
+  // "Since" use (the last 24 hours' average): a day's middle can be well above it, and the two
+  // lines then seemed to disagree (Jeffy Knotts, December 1st 2026).
+  if (ongoing && now !== null) peak = [peak[0], now]
   let since: string | null = null
   for (const [d, u] of [...daily].reverse()) if (d < recent[0][0] && (!h || d > h.lastDay) && u >= peak[1]) { since = d; break }
   if (!since && h) {
@@ -34,7 +40,7 @@ export function anyTime(daily: [string, number][], h: History | null): AnyTime |
     }
   }
   if (since === null ? !h : monthsBetween(since, peak[0]) < PEAK_MIN_MONTHS) return null
-  return { peak: peak[0], ongoing: peak[0] >= daily[daily.length - 2][0], since }
+  return { peak: peak[0], ongoing, since }
 }
 
 export type HowOften = { reached: number; years: number; weeks: number }
@@ -50,3 +56,8 @@ export function howOften(h: History | null, mm: number): HowOften | null {
   const weeks = yrs.length ? Math.max(1, Math.round(yrs.reduce((s, y) => s + y.filter((x) => x >= mm).length, 0) / yrs.length)) : 0
   return { reached: yrs.length, years: full.length, weeks }
 }
+
+/** "Now at its highest … since 2017" beside "The highest for the time of year since 2017" adds
+ *  nothing: true when the years agree, or both say since records began (`since.year` 0). */
+export const repeatsSince = (a: AnyTime | null, since: { year: number } | null): boolean =>
+  !!(a?.ongoing && since && (a.since ? Number(a.since.slice(0, 4)) === since.year : since.year === 0))

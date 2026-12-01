@@ -20,7 +20,7 @@ import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
 import { cleanDay, deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
 import type { History } from './lib/history.ts'
 import { andList } from '../src/lib/words.ts'
-import { anyTime, howOften, weekDate } from './lib/context.ts'
+import { anyTime, howOften, repeatsSince, weekDate } from './lib/context.ts'
 
 let passed = 0
 const failures: string[] = []
@@ -158,6 +158,13 @@ eq('the new rows sit after "Since"', comparisons(g({ since: { way: 'highest', ye
   eq('anyTime: matched less than six months before, nothing', anyTime(days([700, ...Array(30).fill(500), 650]), hist), null)
   eq('anyTime: too few days', anyTime(days([500, 900]), hist), null)
   eq('anyTime: no history and never matched, nothing', anyTime(days([...Array(20).fill(500), 2500, ...Array(13).fill(600)]), null), null)
+  eq('anyTime: a peak today is compared at the 24-hour level', anyTime(days([...Array(20).fill(500), ...Array(13).fill(600), 2500]), hist, 1500), { peak: '2026-11-03', ongoing: true, since: weekDate(2015, 5) })
+  eq('anyTime: a past peak keeps its own level', anyTime(days([...Array(20).fill(500), 2500, ...Array(13).fill(600)]), hist, 1500), { peak: '2026-10-21', ongoing: false, since: null })
+  eq('repeatsSince: the same year', repeatsSince({ peak: '2026-12-01', ongoing: true, since: '2017-11-23' }, { year: 2017 }), true)
+  eq('repeatsSince: a different year', repeatsSince({ peak: '2026-12-01', ongoing: true, since: '2009-11-19' }, { year: 2017 }), false)
+  eq('repeatsSince: both since records began', repeatsSince({ peak: '2026-12-01', ongoing: true, since: null }, { year: 0 }), true)
+  eq('repeatsSince: a past peak is kept', repeatsSince({ peak: '2026-11-18', ongoing: false, since: '2017-11-23' }, { year: 2017 }), false)
+  eq('repeatsSince: no "Since"', repeatsSince({ peak: '2026-12-01', ongoing: true, since: '2017-11-23' }, null), false)
   eq('howOften: reached in one year of ten, in one week', howOften(hist, 1500), { reached: 1, years: 10, weeks: 1 })
   eq('howOften: reached most years, nothing', howOften(hist, 800), null)
   eq('howOften: no history', howOften(null, 1500), null)

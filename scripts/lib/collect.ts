@@ -151,7 +151,10 @@ export async function fetchDayRows(
     pages++
     const page = text ? parse(text) : []
     rows.push(...page)
-    if (page.length < pageRows) return { rows, pages, finished: text !== null, ...(text === null ? { stopped: 'page not found' } : {}) }
+    // Only an empty page ends the list: the EA sometimes sends a short page in the middle (the first
+    // page for November 30th 2026 had 9,951 rows, and the day file was cut to 77 gauges).
+    if (text === null) return { rows, pages, finished: false, stopped: 'page not found' }
+    if (page.length === 0) return { rows, pages, finished: true }
     await pause()
   }
 }
