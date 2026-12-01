@@ -94,6 +94,21 @@ Scope (decided by John):
 
 ## Log
 
+### December 2nd 2026: one gauge named on each flood card (branch `flood-gauge`, not merged; Claude Code)
+
+**John:** option A (the gauge inside the flood area highest for the time of year), left off when none is high, the line
+"A gauge in this area: Caton (very high for early December)", the bracket copying the gauge's own label. **What:**
+`gaugesInside` in `scripts/lib/floodPlaces.ts` (inside the outline or within 50 m); `build-flood-places.ts` records them
+as `g` (`RW_ADD_GAUGES=1` adds them to areas already worked out); data repo `177ccf4`: 2,479 of 4,225 flood areas have a
+gauge (up to 25), 34 of tonight's 35. `floodGauge` in `area.ts` (ranked as "the most unusual", so a lock or weir only when
+high); `src/lib/floodLine.ts` (`floodGaugeLine`); the line on `FloodCard`, the name a `.link-button` that shows the gauge
+where this view lists it (the postcode view's nearest; an area's "most unusual", full list or ten highest, opening a
+folded list). **Verified:** checks 162 + 219 (new: the highest inside, a high lock, none high, none inside), `tsc -b`, lint,
+build; tonight's alerts at 1200px and 390px with touch, light and dark (Berkshire, Cumbria, Central Southern England,
+England): every line reads as agreed, a tap on Keswick Campsite opens its details in Cumbria and CA12, no errors, no
+sideways scrolling (`design/previews/flood-gauge/`). The EA asked the run here to slow down 12 times (HTTP 429); it waited
+and carried on.
+
 ### December 1st and 2nd 2026: flood alerts placed by their flood area's outline (branch `flood-outlines`, merged; Claude Code)
 
 **John:** go ahead with the outline rule agreed after the trial; then, from the mock-up: the card names every county
