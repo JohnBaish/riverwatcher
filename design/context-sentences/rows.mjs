@@ -68,8 +68,9 @@ for (const g of gauges) {
       for (let i = 24; i < hours.length - 72; i++) { const a = hours[i - 24][1], b = hours[i][1]; if (a != null && b != null && b - a >= change) lastBig = hours[i][0] }
       const span = Math.floor(monthsBetween(hours[0][0], lastDate))
       const yr = (d) => (d.slice(0, 4) !== lastDate.slice(0, 4) ? ' ' + d.slice(0, 4) : '')
-      if (!lastBig) rows.push(['Rising', span >= 12 ? 'Its fastest 24-hour rise in the past year.' : `Its fastest 24-hour rise since ${dayMonth(hours[0][0])}, as far back as Riverwatcher’s hourly figures go.`])
-      else if (monthsBetween(lastBig, lastDate) >= 1) rows.push(['Rising', `Its fastest 24-hour rise since ${dayMonth(lastBig)}${yr(lastBig)}.`])
+      const amount = `${Math.round(change / 10)} cm`
+      if (!lastBig) rows.push(['Daily rise', span >= 12 ? `${amount}, the biggest in the past year.` : `${amount}, the biggest since ${dayMonth(hours[0][0])}, as far back as Riverwatcher’s hourly figures go.`])
+      else if (monthsBetween(lastBig, lastDate) >= 1) rows.push(['Daily rise', `${amount}, the biggest since ${dayMonth(lastBig)}${yr(lastBig)}.`])
     }
   }
   // 3b. distance below the record (added to the existing row)

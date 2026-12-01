@@ -19,7 +19,7 @@ const sizes = [['1200', { viewport: { width: 1200, height: 1400 } }], ['390', { 
       const errs = []
       p.on('pageerror', (e) => errs.push(e.message))
       for (const [key, hash, name] of cases) {
-        await p.goto('http://localhost:4630/' + hash)
+        await p.goto('http://localhost:4631/' + hash)
         await p.waitForTimeout(1800)
         const ref = Object.keys(rows).find((k) => rows[k].name === name)
         const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

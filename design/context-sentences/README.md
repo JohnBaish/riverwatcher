@@ -41,3 +41,7 @@ Found while making it:
 - Reading's two-week chart (live) shows the odd 4.97 m reading on November 24th as a deep spike.
 On today's figures: 886 gauges get "Any time of year", 30 "How often", 1,103 "Last 12 months" (only
 where "Any time of year" says nothing), 140 "Rising".
+
+**Then (same day):** John: "Rising" doesn't work in that form; call it "Daily rise". The row now
+carries its own figure: "131 cm, the biggest since October 3rd, as far back as Riverwatcher's hourly
+figures go." (Loddiswell) and "158 cm, the biggest since October 25th." (Caton).
