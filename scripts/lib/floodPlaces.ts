@@ -14,7 +14,7 @@ export const SMALL_STEP_M = 25
 export const SMALL_POINTS = 20
 
 export type Cell = { county: string | null; combos: string[] }
-export type Placed = { m: string | null; a?: string[]; c?: string[]; ha: number }
+export type Placed = { m: string | null; a?: string[]; c?: string[]; ha: number; g?: string[] }
 
 /** `inside`: the grid cells (column, row) inside the outline; `at`: what's at any cell, inside or
  *  not (the neighbours count too). */
@@ -56,4 +56,25 @@ export function cellsInside(rings: number[][][], step: number): [number, number]
     for (let k = 0; k + 1 < xs.length; k += 2) for (let i = Math.ceil(xs[k] / step - 0.5); (i + 0.5) * step < xs[k + 1]; i++) out.push([i, j])
   }
   return out
+}
+
+/** Gauges inside a flood area's outline, or within GAUGE_MARGIN_M of its edge (some gauges sit just on
+ *  it: the trial found 2 to 24 m), as refs in the order given (John, December 2nd 2026). */
+export const GAUGE_MARGIN_M = 50
+export function gaugesInside(rings: number[][][], gauges: { ref: string; e: number; n: number }[]): string[] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const r of rings) for (const [x, y] of r) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+  const m = GAUGE_MARGIN_M
+  return gauges.filter((g) => {
+    if (g.e < x0 - m || g.e > x1 + m || g.n < y0 - m || g.n > y1 + m) return false
+    let inside = false, near = false
+    for (const r of rings) for (let k = 0, l = r.length - 1; k < r.length; l = k++) {
+      const [ax, ay] = r[l], [bx, by] = r[k]
+      if ((ay > g.n) !== (by > g.n) && g.e < ax + ((g.n - ay) * (bx - ax)) / (by - ay)) inside = !inside
+      const dx = bx - ax, dy = by - ay
+      const t = dx || dy ? Math.max(0, Math.min(1, ((g.e - ax) * dx + (g.n - ay) * dy) / (dx * dx + dy * dy))) : 0
+      if (Math.hypot(g.e - ax - t * dx, g.n - ay - t * dy) <= m) near = true
+    }
+    return inside || near
+  }).map((g) => g.ref)
 }

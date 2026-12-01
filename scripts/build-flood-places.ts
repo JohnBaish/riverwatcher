@@ -14,7 +14,7 @@ import { centre, contains } from './lib/shapefile.ts'
 import { councilName, councilOf, readCouncils } from './lib/councils.ts'
 import { constituencyOf, readConstituencies } from './lib/constituencies.ts'
 import { COMBINATIONS } from './lib/combinations.ts'
-import { cellsInside, placeFromGrid, SMALL_POINTS, SMALL_STEP_M, STEP_M, type Cell, type Placed } from './lib/floodPlaces.ts'
+import { cellsInside, gaugesInside, placeFromGrid, SMALL_POINTS, SMALL_STEP_M, STEP_M, type Cell, type Placed } from './lib/floodPlaces.ts'
 
 const [bl, dataDir = '../riverwatcher-data/data'] = process.argv.slice(2)
 if (!bl) throw new Error('Usage: node scripts/build-flood-places.ts <Boundary-Line folder> [<data folder>]')
@@ -72,12 +72,15 @@ type Out = { note: string; made: string; done: boolean; areas: Record<string, Pl
 const file = join(dataDir, 'flood-area-places.json')
 const out: Out = existsSync(file) && !process.env.RW_FRESH ? JSON.parse(readFileSync(file, 'utf8'))
   : { note: '', made: '', done: false, areas: {}, failed: [] }
-out.note = "Each EA flood area's main county (m), other counties it stretches into (a: at least 5 hectares more than 200 m inside), combined areas it's in (c) and its size in hectares (ha), from its outline (scripts/build-flood-places.ts)."
+out.note = "Each EA flood area's main county (m), other counties it stretches into (a: at least 5 hectares more than 200 m inside), combined areas it's in (c), its size in hectares (ha) and the gauges inside it or within 50 m (g), from its outline (scripts/build-flood-places.ts)."
 out.failed = []
 const save = () => { out.made = new Date().toISOString(); writeFileSync(file, JSON.stringify(out, null, 0).replace(/},"/g, '},\n"') + '\n') }
 
 const list = JSON.parse((await getText(`${FM}/id/floodAreas?_limit=10000`))!).items as { notation: string }[]
-const ids = list.map((x) => x.notation).filter((id) => !out.areas[id])
+// RW_ADD_GAUGES=1: only the gauges inside, for flood areas worked out before they were recorded.
+const addGauges = !!process.env.RW_ADD_GAUGES
+const ids = list.map((x) => x.notation).filter((id) => (addGauges ? out.areas[id] && !out.areas[id].g : !out.areas[id]))
+const allGauges = JSON.parse(readFileSync(join(dataDir, 'gauges.json'), 'utf8')).gauges as { ref: string; e: number; n: number }[]
 const only = process.env.RW_ONLY?.split(',')
 let n = 0
 for (const id of only ?? ids) {
@@ -95,9 +98,10 @@ for (const id of only ?? ids) {
   let step = STEP_M, inside = cellsInside(rings, step)
   if (inside.length < SMALL_POINTS) { step = SMALL_STEP_M; inside = cellsInside(rings, step) }
   if (!inside.length) { out.failed.push(id); continue }
-  out.areas[id] = placeFromGrid(inside, step, cellAt(step, new Map()))
+  const g = gaugesInside(rings, allGauges)
+  out.areas[id] = { ...(addGauges && out.areas[id] ? out.areas[id] : placeFromGrid(inside, step, cellAt(step, new Map()))), g }
   if (++n % 25 === 0) { save(); console.log(`${n} done, ${Object.keys(out.areas).length} of ${list.length} in all, ${Math.round((Date.now() - started) / 60000)} minutes`) }
 }
-out.done = list.every((x) => out.areas[x.notation])
+out.done = list.every((x) => out.areas[x.notation]?.g)
 save()
 console.log(`${n} this run; ${Object.keys(out.areas).length} of ${list.length} in all; failed ${out.failed.length}; ${out.done ? 'all done' : 'run again to carry on'}.`)

@@ -292,3 +292,14 @@ export function foldWhere(whole: string[], parts: string[]): string {
   if (!whole.length) return `in ${p}`
   return p ? `in ${andList(whole)}, and ${p}` : `in ${andList(whole)}`
 }
+
+/** The one gauge named on a flood card (John, December 2nd 2026, option A): of the gauges inside
+ *  its flood area (or within 50 m), the one highest for the time of year, ranked as "the most
+ *  unusual" (so a lock or weir only when high). Null when none of them is high: the line is left
+ *  off rather than name a normal gauge on a flood card. */
+export function floodGauge(f: Flood, all: PageGauge[], date: string): PageGauge | null {
+  const refs = f.place?.g
+  if (!refs?.length) return null
+  const inside = new Set(refs)
+  return ends(all.filter((g) => inside.has(g.ref)), 1, date).high[0] ?? null
+}

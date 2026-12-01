@@ -12,7 +12,7 @@ import {
   changeText, chip, comparisons, figureLine, heldNote, joinsBetween, nearestGauges, readingTime, riverGroups, riverSentence, shortChange, summary, theRiver,
   type Ctx, type Item,
 } from '../src/lib/view.ts'
-import { areaFloods, areaGauges, countyOrder, floodCounties, foldWhere, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, stretchLine, yearsUnusual } from '../src/lib/area.ts'
+import { areaFloods, areaGauges, countyOrder, floodCounties, foldWhere, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, stretchLine, yearsUnusual, floodGauge } from '../src/lib/area.ts'
 import { hashOf, parseHash } from '../src/lib/route.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './lib/combinations.ts'
 import { councilName } from './lib/councils.ts'
@@ -347,6 +347,12 @@ eq('area: a flood warning goes with its nearest gauge', areaFloods([fl(51, -1.01
   const name = (c: string) => c
   eq('outline: the counties it covers, in alphabetical order', stretchLine(wey, name), 'Covers parts of Hampshire and Surrey.')
   eq('outline: three counties', stretchLine({ ...wey, place: { m: 'Devon', a: ['Somerset', 'Dorset'] } }, name), 'Covers parts of Devon, Dorset and Somerset.')
+  // The one gauge named on a flood card (John, December 2nd 2026): the highest for the time of year inside.
+  const withG = (g: string[]) => ({ ...fl(51, -1), id: 'g', place: { m: 'Berkshire', g } })
+  eq('flood gauge: the highest for the time of year inside', floodGauge(withG(['C', 'A', 'B']), area, c.date)?.ref, 'B')
+  eq('flood gauge: a high lock or weir counts', floodGauge(withG(['C', 'G']), area, c.date)?.ref, 'G')
+  eq('flood gauge: none high, none named', floodGauge(withG(['C', 'D', 'F']), area, c.date), null)
+  eq('flood gauge: no gauges inside, none named', floodGauge(withG([]), area, c.date), null)
   eq('outline: no line for one county', stretchLine(one, name), null)
 }
 

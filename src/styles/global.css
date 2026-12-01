@@ -452,3 +452,7 @@ details.county-fold > .flood-fold-list { display: grid; gap: var(--space-3); mar
   :root[data-theme="dark"] :is(.b-row, .end-item):not([aria-pressed="true"]):has(.jchip.high) { box-shadow: inset 4px 0 0 var(--e-high); }
   :root[data-theme="dark"] :is(.b-row, .end-item):not([aria-pressed="true"]):has(.jchip.very-high) { box-shadow: inset 7px 0 0 var(--e-vhigh); }
 }
+
+/* The gauge named on a flood card (John, December 2nd 2026): its name taps through like a link. */
+.link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.alert.sev-1 .link-button { color: inherit; }

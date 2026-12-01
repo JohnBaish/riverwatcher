@@ -179,9 +179,9 @@ export function pageData(dir = dataDir()): PageData {
   const date = ukDate(latest.made)
   // Where each flood area lies, by its outline (scripts/build-flood-places.ts); none yet: its
   // nearest gauge decides, as before.
-  type FloodPlace = { m: string | null; a?: string[]; c?: string[] }
+  type FloodPlace = { m: string | null; a?: string[]; c?: string[]; g?: string[] }
   const floodPlaces = existsSync(join(dir, 'flood-area-places.json')) ? read<{ areas: Record<string, FloodPlace> }>('flood-area-places.json').areas : {}
-  const placeOf = ({ m, a, c }: FloodPlace): FloodPlace => ({ m, ...(a ? { a } : {}), ...(c ? { c } : {}) })
+  const placeOf = ({ m, a, c, g }: FloodPlace): FloodPlace => ({ m, ...(a ? { a } : {}), ...(c ? { c } : {}), ...(g?.length ? { g } : {}) })
 
   const dayFiles = readdirSync(join(dir, 'days')).filter((f) => /^\d{4}-\d\d-\d\d\.json$/.test(f)).sort()
   const day = (d: string): DayFile | null => (dayFiles.includes(`${d}.json`) ? cleanDay(read<DayFile>(join('days', `${d}.json`))) : null)

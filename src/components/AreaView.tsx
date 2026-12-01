@@ -14,6 +14,7 @@ import { saveChoice } from '../lib/route.ts'
 import { points, type Point } from '../lib/series.ts'
 import { changeFigure, isSilent, isSteady, readingTime, shortChange, type Ctx } from '../lib/view.ts'
 import { countOf } from '../lib/words.ts'
+import { floodGaugeLine } from '../lib/floodLine.ts'
 import { CollectedLine, Detail, FloodList, JChip, Spark, Waiting, type FloodCounties } from './PostcodeView.tsx'
 
 const ctx: Ctx = { made: meta.made, date: meta.date }
@@ -157,10 +158,18 @@ function Area({ kind, name, os, refs, floodOrder, parts }: { kind: AreaKind; nam
           const fullDetail = chosen ? <Detail key={`${chosen.ref}-full`} g={chosen} sub={subOf(chosen, kind) || capital(chosen.county ?? '')} narrow={narrow} /> : null
           const endOnPhone = narrow && (choice?.list === 'high' || choice?.list === 'low')
           const belowEnds = choice && !endOnPhone && (choice.list === 'high' || choice.list === 'low' || choice.list === 'none')
+          // The gauge named on each flood card: tapping its name shows it in a list here, opening
+          // that list if it's folded (John, December 2nd 2026).
+          const listFor = (ref: string): ListId | null => (top.high.some((g) => g.ref === ref) ? 'high'
+            : !wide && gauges.some((g) => g.ref === ref) ? 'all' : wide && highest.some((g) => g.ref === ref) ? 'tenHigh' : null)
+          const gaugeOf = floodGaugeLine(all, (ref) => {
+            const list = listFor(ref)
+            return list ? () => { document.querySelector(`details.all-gauges[data-list="${list}"]`)?.setAttribute('open', ''); select({ ref, list }) } : undefined
+          })
           const rows = (gs: PageGauge[], list: ListId) => <Rows gauges={gs} kind={kind} list={list} chosen={choice} onSelect={select} narrow={narrow} spark={spark} detail={detail} />
           return (
             <>
-              <FloodList floods={floods} fold={kind === 'county' ? 'alerts' : 'both'} counties={counties} here={kind === 'county' && os ? { county: os, name: countyName } : undefined} />
+              <FloodList floods={floods} fold={kind === 'county' ? 'alerts' : 'both'} counties={counties} here={kind === 'county' && os ? { county: os, name: countyName } : undefined} gaugeOf={gaugeOf} />
               <section className="source">
                 <div className="section-head"><h3>Summary</h3></div>
                 <div className="card roundup"><p>{areaSummary(name, gauges, ctx, where).join(' ')}</p></div>
@@ -176,13 +185,13 @@ function Area({ kind, name, os, refs, floodOrder, parts }: { kind: AreaKind; nam
                   </div>
                   {belowEnds && fullDetail}
                   {!wide && (
-                    <details className="all-gauges">
+                    <details className="all-gauges" data-list="all">
                       <summary>All {countOf(gauges.length, 'gauge')} {where}, with the highest for the time of year first</summary>
                       {rows(ranked, 'all')}
                     </details>
                   )}
                   {wide && highest.length > 0 && (
-                    <details className="all-gauges">
+                    <details className="all-gauges" data-list="tenHigh">
                       <summary>{listLabel(real.high.length, 'high')}</summary>
                       {rows(highest, 'tenHigh')}
                     </details>

@@ -20,6 +20,7 @@ import { deliver, shareWords, imageName, makeImage } from '../lib/shareImage.ts'
 import { saveChoice } from '../lib/route.ts'
 import { countOf, numberWord } from '../lib/words.ts'
 import { foldWhere, stretchLine } from '../lib/area.ts'
+import { floodGaugeLine, type FloodGaugeLine } from '../lib/floodLine.ts'
 import type { Flood } from '../../scripts/lib/collect.ts'
 
 const ctx: Ctx = { made: meta.made, date: meta.date }
@@ -73,12 +74,14 @@ export function Spark({ g, pts }: { g: PageGauge; pts: Point[] }) {
   return <svg className="spark" viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path d={`M${pts.map(([t, v]) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`).join('L')}`} /></svg>
 }
 
-function Floods({ at }: { at: [number, number] }) {
-  return <FloodList floods={meta.floods.filter((f) => f.lat !== null && f.long !== null && milesBetween(at, [f.lat, f.long]) <= NEAR_MILES)} />
+function Floods({ at, gauges, shown, onTap }: { at: [number, number]; gauges: PageGauge[] | null; shown: Set<string>; onTap: (ref: string) => void }) {
+  return <FloodList floods={meta.floods.filter((f) => f.lat !== null && f.long !== null && milesBetween(at, [f.lat, f.long]) <= NEAR_MILES)}
+    gaugeOf={gauges ? floodGaugeLine(gauges, (ref) => (shown.has(ref) ? () => onTap(ref) : undefined)) : undefined} />
 }
 
+
 /** One flood alert or warning, as a card. */
-function FloodCard({ f, line }: { f: Flood; line?: string | null }) {
+function FloodCard({ f, line, gauge }: { f: Flood; line?: string | null; gauge?: FloodGaugeLine | null }) {
   const t = f.changed ?? f.raised
   const when = t ? new Date(t) : null
   const today = when && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(when) === meta.date
@@ -89,6 +92,11 @@ function FloodCard({ f, line }: { f: Flood; line?: string | null }) {
       <h4>{f.area}</h4>
       {about && <p className="area-about">{about}</p>}
       {line && <p className="area-about area-also">{line}</p>}
+      {gauge && (
+        <p className="area-about flood-gauge">
+          A gauge in this area: {gauge.tap ? <button type="button" className="link-button" onClick={gauge.tap}>{gauge.g.name}</button> : gauge.g.name} ({gauge.label})
+        </p>
+      )}
       <p>
         {when && <>Issued at {clock(when)} {today ? 'today' : `on ${weekday(when)}`}. </>}
         <a href={`https://check-for-flooding.service.gov.uk/target-area/${encodeURIComponent(f.id)}`} target="_blank" rel="noopener noreferrer">Read it on GOV.UK</a>
@@ -115,10 +123,10 @@ export type FloodCounties = {
  *  couldn't be fetched lately, when a line says how old the list is (even with none in it).
  *  Grouped by county, a folded bar also says where ("In Dorset, Wiltshire and Oxfordshire"),
  *  and opens to a second fold for each county when there's more than one. */
-export function FloodList({ floods: near, fold = 'none', counties, here }: { floods: Flood[]; fold?: FloodFold; counties?: FloodCounties; here?: { county: string; name: (os: string) => string } }) {
+export function FloodList({ floods: near, fold = 'none', counties, here, gaugeOf }: { floods: Flood[]; fold?: FloodFold; counties?: FloodCounties; here?: { county: string; name: (os: string) => string }; gaugeOf?: (f: Flood) => FloodGaugeLine | null }) {
   const old = floodsOldText(meta.floodsAt, meta.made)
   // In an area view, the other counties a flood area reaches (none in a postcode view).
-  const card = (f: Flood) => <FloodCard f={f} key={f.id} line={counties ? stretchLine(f, counties.name) : here ? stretchLine(f, here.name) : null} />
+  const card = (f: Flood) => <FloodCard f={f} key={f.id} gauge={gaugeOf?.(f)} line={counties ? stretchLine(f, counties.name) : here ? stretchLine(f, here.name) : null} />
   if (!near.length && !old) return null
   const severe = near.filter((f) => f.level === 1)
   const warnings = near.filter((f) => f.level === 2)
@@ -339,7 +347,7 @@ export function PostcodeView({ code }: { code: string }) {
         <h2>{longDate(new Date(meta.made))}</h2>
         <CollectedLine />
       </div>
-      <Floods at={at} />
+      <Floods at={at} gauges={gauges} shown={new Set(groups.flatMap((gr) => gr.items.map((i) => i.g.ref)))} onTap={select} />
       <Waiting loaded={loaded}>
         {({ hours }) => {
           const flat = groups.flatMap((gr) => gr.items)

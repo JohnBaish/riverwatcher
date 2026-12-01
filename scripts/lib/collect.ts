@@ -71,9 +71,10 @@ export type Flood = {
    *  missing from lists saved before then, and '' where the EA gives none. */
   about?: string | null
   /** Where its flood area lies, by its outline (scripts/build-flood-places.ts), added at build
-   *  time: the main county (m), others it stretches into (a), combined areas it's in (c).
+   *  time: the main county (m), others it stretches into (a), combined areas it's in (c), gauges
+   *  inside it or within 50 m (g).
    *  Missing for a flood area not yet worked out: then its nearest gauge decides. */
-  place?: { m: string | null; a?: string[]; c?: string[] }
+  place?: { m: string | null; a?: string[]; c?: string[]; g?: string[] }
 }
 export function floodsInForce(items: { floodAreaID?: string; severityLevel?: number; severity?: string; description?: string; timeRaised?: string; timeMessageChanged?: string }[], areas: Record<string, [number, number]>, abouts: Record<string, string> = {}): Flood[] {
   return items
