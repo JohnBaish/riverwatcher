@@ -118,7 +118,7 @@ export type FloodCounties = {
 export function FloodList({ floods: near, fold = 'none', counties, here }: { floods: Flood[]; fold?: FloodFold; counties?: FloodCounties; here?: { county: string; name: (os: string) => string } }) {
   const old = floodsOldText(meta.floodsAt, meta.made)
   // In an area view, the other counties a flood area reaches (none in a postcode view).
-  const card = (f: Flood) => <FloodCard f={f} key={f.id} line={counties ? stretchLine(f, counties.of.get(f.id) ?? null, counties.name) : here ? stretchLine(f, here.county, here.name) : null} />
+  const card = (f: Flood) => <FloodCard f={f} key={f.id} line={counties ? stretchLine(f, counties.name) : here ? stretchLine(f, here.name) : null} />
   if (!near.length && !old) return null
   const severe = near.filter((f) => f.level === 1)
   const warnings = near.filter((f) => f.level === 2)

@@ -261,14 +261,13 @@ export function floodCounties(floods: Flood[], all: PageGauge[], inView: (county
   return out
 }
 
-/** The line on a flood card about the other counties its area reaches (drafted for John,
- *  December 2nd 2026): "Also stretches into Hampshire." under its main county; "Mostly in
- *  Surrey. Also stretches into Hampshire." where it's shown under another. `here`: the county
- *  it's shown under (or the county being viewed); `name`: a county's shown name. */
-export function stretchLine(f: Flood, here: string | null, name: (c: string) => string): string | null {
-  if (!f.place?.m || !f.place.a?.length) return null
-  const also = `Also stretches into ${andList(f.place.a.map(name))}.`
-  return here === null || here === f.place.m ? also : `Mostly in ${name(f.place.m)}. ${also}`
+/** The line on a flood card when its flood area reaches more than one county (John, December
+ *  2nd 2026: which county has most of it doesn't matter): "Covers parts of Berkshire and Surrey.",
+ *  counties in alphabetical order. `name`: a county's shown name. */
+export function stretchLine(f: Flood, name: (c: string) => string): string | null {
+  const cs = placeCounties(f)
+  if (!cs || cs.length < 2) return null
+  return `Covers parts of ${andList(cs.map(name).sort((a, b) => a.localeCompare(b)))}.`
 }
 
 /** The order the counties' groups come in (John, November 30th 2026): a combined area's own

@@ -345,9 +345,9 @@ eq('area: a flood warning goes with its nearest gauge', areaFloods([fl(51, -1.01
   eq('outline: grouped under its main county', floodCounties([wey], area).get('wey'), 'Surrey')
   eq('outline: grouped under a county in view when its main one isn\'t', floodCounties([wey], area, (c) => c === 'Hampshire').get('wey'), 'Hampshire')
   const name = (c: string) => c
-  eq('outline: line under its main county', stretchLine(wey, 'Surrey', name), 'Also stretches into Hampshire.')
-  eq('outline: line under another county', stretchLine(wey, 'Hampshire', name), 'Mostly in Surrey. Also stretches into Hampshire.')
-  eq('outline: no line for one county', stretchLine(one, 'Surrey', name), null)
+  eq('outline: the counties it covers, in alphabetical order', stretchLine(wey, name), 'Covers parts of Hampshire and Surrey.')
+  eq('outline: three counties', stretchLine({ ...wey, place: { m: 'Devon', a: ['Somerset', 'Dorset'] } }, name), 'Covers parts of Devon, Dorset and Somerset.')
+  eq('outline: no line for one county', stretchLine(one, name), null)
 }
 
 // ---- real postcodes, when the data repo is beside this one ----
