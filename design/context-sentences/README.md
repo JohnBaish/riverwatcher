@@ -19,3 +19,25 @@ the history's last day and day by day after it.
 - Caution: Reading's day file for November 24th has 4.97 m, two metres below its neighbours, which
   would make "the lowest since records began". Sentences about extremes need a check against single
   odd days.
+
+## Mock-up (December 1st 2026, the 4.10am update)
+
+John asked to see 1 (any time of year), 2 (how often), 3 (last 12 months and distance below the
+record) and how fast it's rising, all where there's something to say. `rows.mjs` works out the rows
+for every gauge; `mock.cjs` puts them into the built page (`vite preview` on port 4630) for
+Loddiswell (TQ7), Reading (RG4), Alverstone (Central Southern England) and Caton (LA2), at 1200px and
+390px with touch, light and dark (`previews/`). No errors, no sideways scrolling.
+
+Found while making it:
+- The history and day files hold each day's middle level; the headline and two-week chart show
+  readings. A figure from one beside the other contradicts it (a "peak of 1.16 m" under a chart
+  peaking near 1.6 m), so the rows give no figures from the daily levels: "Its peak on November
+  23rd was its highest at any time of year since January 2025." The distance below the record is
+  worked out from the reading shown.
+- Hourly figures only go back to October 3rd 2026 (the older days came from the archive as daily
+  figures), so "Rising" says "since October 3rd, as far back as Riverwatcher's hourly figures go"
+  until a year has built up.
+- "Rising" doesn't repeat the headline's "Up 131 cm in the last 24 hours".
+- Reading's two-week chart (live) shows the odd 4.97 m reading on November 24th as a deep spike.
+On today's figures: 886 gauges get "Any time of year", 30 "How often", 1,103 "Last 12 months" (only
+where "Any time of year" says nothing), 140 "Rising".

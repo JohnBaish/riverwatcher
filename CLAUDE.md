@@ -100,6 +100,9 @@ John asked for sentences beyond "for the time of year" and the record. Tried on 
 `design/context-sentences/` (ideas, real examples, two scripts). Found: "highest at any time since" needs the recent
 peak, not today's level; Reading's November 24th day file has a 4.97 m figure two metres below its neighbours, which
 extreme-value sentences would need to guard against. Nothing on the site changed.
+**Then (same day):** mock-up of the four rows John picked, with real figures (`design/context-sentences/`, README and
+`previews/`): the rows give no figures from the daily levels, as they contradict the readings shown; hourly figures only
+go back to October 3rd; Reading's live chart shows the November 24th odd reading as a spike.
 ### December 1st 2026: which gauges lie inside each flood area (notes only, straight to `main`; Claude Code)
 
 John asked about linking an alert or warning to the gauges inside its flood area (and the area being viewed), in
