@@ -17,7 +17,7 @@ import {
 } from './lib/history.ts'
 import { englishName, normRiver } from './lib/rivers.ts'
 import { cleanReadings, daysFromReadings, hourlyAverages, spikes, usualOfReadings } from './lib/days.ts'
-import { fetchDayRows, todayHours, addSamples, flatOrStuck, floodsInForce, floodsOrLast, isSilent, latestLine, readingsByMeasure } from './lib/collect.ts'
+import { dayFileVerdict, expectedGauges, fetchDayRows, todayHours, addSamples, flatOrStuck, floodsInForce, floodsOrLast, isSilent, latestLine, readingsByMeasure } from './lib/collect.ts'
 
 let passed = 0
 const failures: string[] = []
@@ -238,6 +238,16 @@ eq('the last 24 hours\' average', average24([['2026-10-29T10:00:00Z', 9], ['2026
   let asked = 0
   const late = await fetchDayRows(async () => page(10), parse, 10, () => asked++ < 2)
   eq('out of time: unfinished', [late.pages, late.finished, late.stopped], [2, false, 'out of time'])
+  // The count check (John, December 1st 2026), with November's real figures.
+  const week = [2848, 2847, 2853, 2884, 2871, 2878, 2874]
+  eq('expected: the middle of the last week', expectedGauges(week, 2760), 2871)
+  eq('expected: the gauges reporting now when more', expectedGauges([2700], 2760), 2760)
+  eq('expected: no recent days, reporting now', expectedGauges([], 2760), 2760)
+  eq('a normal day is saved', dayFileVerdict(2853, 2871, 0), 'save')
+  eq('November 30th (77 gauges) waits for the next hour', dayFileVerdict(77, 2871, 0), 'retry')
+  eq('November 19th (2,697) is caught too', dayFileVerdict(2697, 2871, 0), 'retry')
+  eq('a second short try waits again', dayFileVerdict(77, 2871, 1), 'retry')
+  eq('the third short try is saved, marked incomplete', dayFileVerdict(77, 2871, 2), 'save-incomplete')
   const gone = await fetchDayRows(async () => null, parse, 10, () => true)
   eq('no such page: unfinished', [gone.finished, gone.stopped], [false, 'page not found'])
 }

@@ -158,3 +158,20 @@ export async function fetchDayRows(
     await pause()
   }
 }
+
+/** A day file's gauges against what's expected (John, December 1st 2026): the 14 day files cut short
+ *  in November were all marked finished, so nothing showed. Expected: the middle of the last week's
+ *  day files' gauge counts, or the gauges reporting now if more. Less than DAY_SHORT_SHARE of that:
+ *  not saved, and the next hour tries again; after DAY_SHORT_TRIES short tries it's saved as it is,
+ *  marked incomplete, so nothing is lost. */
+export const DAY_SHORT_SHARE = 0.95
+export const DAY_SHORT_TRIES = 3
+export function expectedGauges(recentCounts: number[], reportingNow: number): number {
+  const c = [...recentCounts].sort((a, b) => a - b)
+  const mid = c.length ? c[Math.floor(c.length / 2)] : 0
+  return Math.max(mid, reportingNow)
+}
+export function dayFileVerdict(got: number, expected: number, shortTriesBefore: number): 'save' | 'retry' | 'save-incomplete' {
+  if (got >= DAY_SHORT_SHARE * expected) return 'save'
+  return shortTriesBefore + 1 >= DAY_SHORT_TRIES ? 'save-incomplete' : 'retry'
+}

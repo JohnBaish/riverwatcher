@@ -19,7 +19,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join } from 'node:path'
 import { FM, getJson, getText, lastPart, parseCsv, sleep } from './lib/ea.ts'
 import { cleanReadings, hourlyAverages, usualOfReadings } from './lib/days.ts'
-import { addSamples, fetchDayRows, flatOrStuck, floodsInForce, isSilent, latestLine, mm, todayHours, readingsByMeasure, type Flood, type LatestLine, type State, floodsOrLast } from './lib/collect.ts'
+import { addSamples, dayFileVerdict, expectedGauges, fetchDayRows, flatOrStuck, floodsInForce, isSilent, latestLine, mm, todayHours, readingsByMeasure, type Flood, type LatestLine, type State, floodsOrLast } from './lib/collect.ts'
 
 const dataDir = process.argv[2] ?? '../riverwatcher-data/data'
 const stateFile = process.argv[3] ?? join(dataDir, '..', 'state', 'recent.json')
@@ -119,7 +119,7 @@ writeFileSync(join(dataDir, 'today.json'), `{"note":"Today's hours so far (UTC):
 const daysDir = join(dataDir, 'days')
 mkdirSync(daysDir, { recursive: true })
 const yesterday = ymd(now.getTime() - 86400e3)
-type DayFile = { date: string; made: string; from: string[]; gauges: Record<string, { u?: number; h?: (number | null)[] }> }
+type DayFile = { date: string; made: string; from: string[]; incomplete?: { gauges: number; expected: number }; gauges: Record<string, { u?: number; h?: (number | null)[] }> }
 const yFile = join(daysDir, `${yesterday}.json`)
 const yDay = readJson<DayFile | null>(yFile, null)
 if (!yDay?.from.includes('collector')) {
@@ -144,6 +144,21 @@ if (!yDay?.from.includes('collector')) {
       const u = usualOfReadings(readings, yesterday)
       day.gauges[ref] = { ...(u !== null ? { u: mm(u) } : {}), h: h.map((x) => (x === null ? null : mm(x))) }
     }
+    // Checked against what's expected before it's saved (`dayFileVerdict`).
+    const got = Object.keys(day.gauges).length
+    const recentCounts: number[] = []
+    for (let k = 2; k <= 8; k++) {
+      const d = readJson<DayFile | null>(join(daysDir, `${ymd(now.getTime() - k * 86400e3)}.json`), null)
+      if (d && !d.incomplete) recentCounts.push(Object.keys(d.gauges).length)
+    }
+    const expected = expectedGauges(recentCounts, Object.keys(lines).length - silent)
+    const runsSoFar = readJson<Record<string, unknown>[]>(join(dataDir, 'runs', `${now.toISOString().slice(0, 7)}.json`), [])
+    const shortBefore = runsSoFar.filter((r) => { const d = r.dayFile as { date?: string; short?: unknown } | undefined; return d?.date === yesterday && d.short }).length
+    const verdict = dayFileVerdict(got, expected, shortBefore)
+    if (verdict !== 'save') (log.dayFile as Record<string, unknown>).short = { gauges: got, expected, saved: verdict === 'save-incomplete' }
+    if (verdict === 'retry') console.log(`::warning::The day file for ${yesterday} has ${got} gauges, against about ${expected} expected; not saved, the next run will try again.`)
+    if (verdict === 'save-incomplete') { day.incomplete = { gauges: got, expected }; console.log(`::warning::The day file for ${yesterday} has ${got} gauges, against about ${expected} expected, after ${shortBefore + 1} tries; saved, marked incomplete.`) }
+    if (verdict !== 'retry') {
     day.made = now.toISOString()
     day.from = [...new Set([...day.from.filter((f) => f !== 'live'), 'collector'])]
     writeFileSync(yFile, JSON.stringify(day) + '\n')
@@ -169,6 +184,7 @@ if (!yDay?.from.includes('collector')) {
     let removed = 0
     for (const f of readdirSync(daysDir)) if (/^\d{4}-\d\d-\d\d\.json$/.test(f) && f.slice(0, 10) < oldest) { rmSync(join(daysDir, f)); removed++ }
     log.removed = removed
+    }
   }
 }
 
