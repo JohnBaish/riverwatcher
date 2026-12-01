@@ -94,6 +94,29 @@ Scope (decided by John):
 
 ## Log
 
+### December 1st and 2nd 2026: flood alerts placed by their flood area's outline (branch `flood-outlines`, not merged; Claude Code)
+
+**John:** go ahead with the outline rule agreed after the trial; then, from the mock-up: the card names every county
+neutrally, "Covers parts of Berkshire and Surrey." (alphabetical; which has most doesn't matter); a county shows every
+alert reaching it; in a region, England or a combined area each is listed and counted once, under the county with the
+largest part of its flood area (not necessarily more than half); the "most of it" rule kept for very small areas; the
+Lune borderline accepted. **What:** `scripts/lib/floodPlaces.ts` (`placeFromGrid`, `cellsInside`: outline sampled on a
+100 m grid, 25 m for small areas; main county by most land; another county or a combined area counts with at least 5
+hectares more than 200 m inside, a combined area also with more than half its land), `scripts/build-flood-places.ts`
+(one-off, resumable; county by council area, as the county outlines were too slow), `proj4` as a dev dependency. Data
+repo `flood-area-places.json` (`c0e4f19`): all 4,225 flood areas, none failed; 386 reach more than one county (58 three
+or more), 684 in a combined area, 466 smaller than 5 hectares (37 of them in a combined area, kept by the "most of it"
+rule). The page: `place` on each flood (`pageData.ts`), `areaFloods` with a `FloodView`, `floodCounties` (main county, or
+the first in view), `stretchLine`, the line on cards (`FloodList`'s `here`); the postcode view unchanged; a flood area not
+yet worked out falls back to its nearest gauge. Drafted and agreed: "About this combined area" ends "A flood alert or
+warning is included if at least 5 hectares of its flood area lie more than 200 metres inside this combined area (or most
+of it does, for a very small flood area). One covering more than one county is listed once, under the county with the
+largest part of its flood area."; "About these figures" gains the same rule for regions and England, and a paragraph on
+"Any time of year", "How often" and the distance below the record. **Verified:** checks 162 + 215 (new: the grid rule,
+the views, grouping, the line), `tsc -b`, lint, build; the November 30th trial's areas give the expected counties; the
+page with tonight's 35 and with all 4,225 at 1200px and 390px with touch, light and dark (Berkshire, Cumbria, Central
+Southern England, England): the lines, no errors, no sideways scrolling (`design/previews/flood-outlines/`).
+
 ### December 1st 2026: day files checked against the expected number of gauges (branch `day-file-count`, merged; Claude Code)
 
 **John:** a safety net, so a day file cut short another way can't go unnoticed (the 14 in November were all logged

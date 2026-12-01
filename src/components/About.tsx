@@ -41,6 +41,12 @@ export function AboutFigures() {
         {' '}Where a gauge's record has a long gap, its figures say "History incomplete" and when the gap was.
       </p>
       <p>
+        "Any time of year" compares the highest level of the last fortnight with every day on record, whatever the season.
+        "How often" counts the full years on record in which the river reached today's level, and is only given when that's
+        fewer than half of them. Both use the middle of each day's highest and lowest level, so they give dates and counts
+        rather than heights. The distance below the highest on record is worked out from the latest reading.
+      </p>
+      <p>
         On rivers with locks and weirs, such as the Thames, the level is kept steady for boats, so it rises in very wet
         weather but doesn't tell us much about low water. For these, Riverwatcher only says when the level is high.
         {' '}Drains and rhynes in the fens and levels are treated the same way, as their levels are usually set by pumping.
