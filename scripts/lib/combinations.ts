@@ -23,7 +23,7 @@ export type CombinationDef = {
 // this combined area."
 const ENDING = ' A gauge is included if it stands inside one of these areas. A flood alert or warning is included if at least'
   + ' 5 hectares of its flood area lie more than 200 metres inside this combined area (or most of it does, for a very small'
-  + ' flood area). One covering more than one county is listed once, under the county with most of its flood area.'
+  + ' flood area). One covering more than one county is listed once, under the county with the largest part of its flood area.'
 
 export const COMBINATIONS: CombinationDef[] = [
   {

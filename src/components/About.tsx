@@ -57,7 +57,7 @@ export function AboutFigures() {
         gauges that are higher or lower for the time of year than they have been for the longest period of time, so a river
         at its lowest since 1967 comes before one at its lowest since 2022.
         A flood alert or warning is shown in each county its flood area covers. In a region, in the England view or in a
-        combined area, one covering more than one county is listed and counted once, under the county with most of its
+        combined area, one covering more than one county is listed and counted once, under the county with the largest part of its
         flood area.
       </p>
       <p>
