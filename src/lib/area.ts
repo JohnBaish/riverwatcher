@@ -211,20 +211,64 @@ export function nearestGauge(f: Flood, located: PageGauge[]): PageGauge | null {
   return best
 }
 
-/** The flood warnings in an area: those whose flood area's middle is nearest to a gauge in it.
- *  Drafted for John: an approximation near a boundary. */
-export function areaFloods(floods: Flood[], all: PageGauge[], inArea: (g: PageGauge) => boolean): Flood[] {
+/** The view a flood warning is placed in (scripts/lib/floodPlaces.ts): a county, a region (the
+ *  regions of its counties come from the gauges), England or a combined area (by name). */
+export type FloodView = { kind: AreaKind; os?: string; combo?: string }
+
+/** The counties a flood warning's outline puts it in, main county first (John, December 2nd
+ *  2026: by the flood area's outline, each under its main county, with "Also stretches into
+ *  …"); null when its outline hasn't been worked out. */
+const placeCounties = (f: Flood) => (f.place ? [f.place.m, ...(f.place.a ?? [])].filter((c): c is string => !!c) : null)
+
+/** The flood warnings in an area. By its outline: a county takes those mostly in it or
+ *  stretching into it; a region, those with a county in it; a combined area, those its rule
+ *  takes (most of it, or 5 hectares more than 200 m inside). Otherwise, as before, its middle's
+ *  nearest gauge decides. */
+export function areaFloods(floods: Flood[], all: PageGauge[], view: FloodView, inArea: (g: PageGauge) => boolean): Flood[] {
   const located = all.filter((g) => g.region !== null)
-  return floods.filter((f) => { const g = nearestGauge(f, located); return !!g && inArea(g) })
+  const regionOf = countyRegions(all)
+  return floods.filter((f) => {
+    const cs = placeCounties(f)
+    if (cs && f.place) {
+      if (view.kind === 'england') return cs.length > 0
+      if (view.kind === 'combination') return !!f.place.c?.includes(view.combo ?? '')
+      if (view.kind === 'county') return cs.includes(view.os ?? '')
+      return cs.some((c) => regionOf.get(c) === view.os)
+    }
+    const g = nearestGauge(f, located)
+    return !!g && inArea(g)
+  })
 }
 
-/** Each flood warning's county (gauges.json's name), from its nearest gauge, for grouping
- *  the warnings in a combined area, a region or England (John, November 30th 2026). */
-export function floodCounties(floods: Flood[], all: PageGauge[]): Map<string, string> {
+const countyRegions = (all: PageGauge[]) => {
+  const m = new Map<string, string>()
+  for (const g of all) if (g.county && g.region && !m.has(g.county)) m.set(g.county, g.region)
+  return m
+}
+
+/** Each flood warning's county, for grouping them in a combined area, a region or England (John,
+ *  November 30th 2026): its main county, or, when that's outside the view, the first county it
+ *  stretches into that's inside (`inView`); without an outline, its nearest gauge's. */
+export function floodCounties(floods: Flood[], all: PageGauge[], inView: (county: string) => boolean = () => true): Map<string, string> {
   const located = all.filter((g) => g.region !== null)
   const out = new Map<string, string>()
-  for (const f of floods) { const g = nearestGauge(f, located); if (g?.county) out.set(f.id, g.county) }
+  for (const f of floods) {
+    const cs = placeCounties(f)
+    if (cs?.length) { out.set(f.id, cs.find(inView) ?? cs[0]); continue }
+    const g = nearestGauge(f, located)
+    if (g?.county) out.set(f.id, g.county)
+  }
   return out
+}
+
+/** The line on a flood card about the other counties its area reaches (drafted for John,
+ *  December 2nd 2026): "Also stretches into Hampshire." under its main county; "Mostly in
+ *  Surrey. Also stretches into Hampshire." where it's shown under another. `here`: the county
+ *  it's shown under (or the county being viewed); `name`: a county's shown name. */
+export function stretchLine(f: Flood, here: string | null, name: (c: string) => string): string | null {
+  if (!f.place?.m || !f.place.a?.length) return null
+  const also = `Also stretches into ${andList(f.place.a.map(name))}.`
+  return here === null || here === f.place.m ? also : `Mostly in ${name(f.place.m)}. ${also}`
 }
 
 /** The order the counties' groups come in (John, November 30th 2026): a combined area's own

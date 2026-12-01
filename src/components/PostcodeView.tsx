@@ -19,7 +19,7 @@ import { ShareButton } from './ShareButton.tsx'
 import { deliver, shareWords, imageName, makeImage } from '../lib/shareImage.ts'
 import { saveChoice } from '../lib/route.ts'
 import { countOf, numberWord } from '../lib/words.ts'
-import { foldWhere } from '../lib/area.ts'
+import { foldWhere, stretchLine } from '../lib/area.ts'
 import type { Flood } from '../../scripts/lib/collect.ts'
 
 const ctx: Ctx = { made: meta.made, date: meta.date }
@@ -78,7 +78,7 @@ function Floods({ at }: { at: [number, number] }) {
 }
 
 /** One flood alert or warning, as a card. */
-function FloodCard({ f }: { f: Flood }) {
+function FloodCard({ f, line }: { f: Flood; line?: string | null }) {
   const t = f.changed ?? f.raised
   const when = t ? new Date(t) : null
   const today = when && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(when) === meta.date
@@ -88,6 +88,7 @@ function FloodCard({ f }: { f: Flood }) {
       <span className="sev">{f.severity}</span>
       <h4>{f.area}</h4>
       {about && <p className="area-about">{about}</p>}
+      {line && <p className="area-about area-also">{line}</p>}
       <p>
         {when && <>Issued at {clock(when)} {today ? 'today' : `on ${weekday(when)}`}. </>}
         <a href={`https://check-for-flooding.service.gov.uk/target-area/${encodeURIComponent(f.id)}`} target="_blank" rel="noopener noreferrer">Read it on GOV.UK</a>
@@ -114,15 +115,17 @@ export type FloodCounties = {
  *  couldn't be fetched lately, when a line says how old the list is (even with none in it).
  *  Grouped by county, a folded bar also says where ("In Dorset, Wiltshire and Oxfordshire"),
  *  and opens to a second fold for each county when there's more than one. */
-export function FloodList({ floods: near, fold = 'none', counties }: { floods: Flood[]; fold?: FloodFold; counties?: FloodCounties }) {
+export function FloodList({ floods: near, fold = 'none', counties, here }: { floods: Flood[]; fold?: FloodFold; counties?: FloodCounties; here?: { county: string; name: (os: string) => string } }) {
   const old = floodsOldText(meta.floodsAt, meta.made)
+  // In an area view, the other counties a flood area reaches (none in a postcode view).
+  const card = (f: Flood) => <FloodCard f={f} key={f.id} line={counties ? stretchLine(f, counties.of.get(f.id) ?? null, counties.name) : here ? stretchLine(f, here.county, here.name) : null} />
   if (!near.length && !old) return null
   const severe = near.filter((f) => f.level === 1)
   const warnings = near.filter((f) => f.level === 2)
   const alerts = near.filter((f) => f.level === 3)
   const group = (fs: Flood[], folded: boolean, level: number, one: string) => {
     if (!fs.length) return null
-    if (!folded) return fs.map((f) => <FloodCard f={f} key={f.id} />)
+    if (!folded) return fs.map(card)
     const groups = counties ? counties.order.map((c) => [c, fs.filter((f) => counties.of.get(f.id) === c)] as const).filter(([, x]) => x.length) : []
     const placed = new Set(groups.flatMap(([, x]) => x))
     const rest = fs.filter((f) => !placed.has(f))
@@ -146,11 +149,11 @@ export function FloodList({ floods: near, fold = 'none', counties }: { floods: F
                   <span className="county-name">{shown(c)}</span> <span className="county-count">{countOf(x.length, one)}</span>
                   {part(c) && <span className="county-part">{part(c)}</span>}
                 </summary>
-                <div className="flood-fold-list">{x.map((f) => <FloodCard f={f} key={f.id} />)}</div>
+                <div className="flood-fold-list">{x.map(card)}</div>
               </details>
             ))
-            : groups.flatMap(([, x]) => x).map((f) => <FloodCard f={f} key={f.id} />)}
-          {rest.map((f) => <FloodCard f={f} key={f.id} />)}
+            : groups.flatMap(([, x]) => x).map(card)}
+          {rest.map(card)}
         </div>
       </details>
     )

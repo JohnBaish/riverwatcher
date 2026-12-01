@@ -12,7 +12,7 @@ import {
   changeText, chip, comparisons, figureLine, heldNote, joinsBetween, nearestGauges, readingTime, riverGroups, riverSentence, shortChange, summary, theRiver,
   type Ctx, type Item,
 } from '../src/lib/view.ts'
-import { areaFloods, areaGauges, countyOrder, floodCounties, foldWhere, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, yearsUnusual } from '../src/lib/area.ts'
+import { areaFloods, areaGauges, countyOrder, floodCounties, foldWhere, areaSummary, byRank, ends, inProse, listLabel, rankLine, rankOf, stretchLine, yearsUnusual } from '../src/lib/area.ts'
 import { hashOf, parseHash } from '../src/lib/route.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './lib/combinations.ts'
 import { councilName } from './lib/councils.ts'
@@ -287,7 +287,7 @@ eq('combination: none without its list', areaGauges(area, 'combination').length,
   eq('combination: by county, council area or constituency', combinationRefs(def, gs, cn, pc), ['w', 'g', 'a'])
   eq('combination: a name no gauge is in stops the build', (() => { try { combinationRefs({ ...def, constituencies: ['Aylesbry'] }, gs, cn, pc); return 'built' } catch { return 'stopped' } })(), 'stopped')
   eq('combination: constituencies without their file stop the build', (() => { try { combinationRefs(def, gs, cn, null); return 'built' } catch { return 'stopped' } })(), 'stopped')
-  eq('combination: every "About" ends with the agreed two sentences', COMBINATIONS.every((c) => c.about.endsWith('A gauge is included if it stands inside one of these areas. A flood alert or warning is included if the river gauge nearest to the middle of its flood area is in this combined area.')), true)
+  eq('combination: every "About" ends with the agreed two sentences', COMBINATIONS.every((c) => c.about.endsWith('A gauge is included if it stands inside one of these areas. A flood alert or warning is included if most of its flood area is in this combined area, or at least 5 hectares of it lie more than 200 metres inside.')), true)
   // Flood warnings grouped by county (John, November 30th 2026).
   const pg = (ref: string, county: string, region: string, long: number) => ({ ref, county, region, long, lat: 51 }) as unknown as PageGauge
   const all4 = [pg('c', 'Cumbria', 'North West England', -3), pg('l', 'Lancashire', 'North West England', -2.5), pg('d', 'Devon', 'South West England', -3.7), pg('w', 'Wiltshire', 'South West England', -2), pg('o', 'Oxfordshire', 'South East England', -1.3)]
@@ -331,7 +331,24 @@ eq('combination: none without its list', areaGauges(area, 'combination').length,
 }
 eq("council names without OS's bookkeeping", ['Reading (B)', 'South Oxfordshire District', 'Basingstoke and Deane District (B)', 'Isle of Wight', 'City of Portsmouth (B)'].map(councilName),
   ['Reading', 'South Oxfordshire', 'Basingstoke and Deane', 'Isle of Wight', 'City of Portsmouth'])
-eq('area: a flood warning goes with its nearest gauge', areaFloods([fl(51, -1.01)], area, (x) => x.county === 'Berkshire').length, 1)
+eq('area: a flood warning goes with its nearest gauge', areaFloods([fl(51, -1.01)], area, { kind: 'county', os: 'Berkshire' }, (x) => x.county === 'Berkshire').length, 1)
+{
+  // By the flood area's outline (John, December 2nd 2026).
+  const wey = { ...fl(51.2, -0.8), id: 'wey', place: { m: 'Surrey', a: ['Hampshire'], c: ['Central Southern England'] } }
+  const one = { ...fl(51.2, -0.8), id: 'one', place: { m: 'Surrey' } }
+  const none = fl(51, -1.01)
+  const at = (v: Parameters<typeof areaFloods>[2]) => areaFloods([wey, one, none], area, v, (x) => x.county === v.os || v.kind === 'england').map((f) => f.id)
+  eq('outline: its main county takes it', at({ kind: 'county', os: 'Surrey' }), ['wey', 'one'])
+  eq('outline: a county it stretches into takes it', at({ kind: 'county', os: 'Hampshire' }), ['wey'])
+  eq('outline: a county it doesn\'t reach doesn\'t, whatever its middle\'s nearest gauge', at({ kind: 'county', os: 'Berkshire' }), ['f'])
+  eq('outline: a combined area by its own list', at({ kind: 'combination', combo: 'Central Southern England' }), ['wey'])
+  eq('outline: grouped under its main county', floodCounties([wey], area).get('wey'), 'Surrey')
+  eq('outline: grouped under a county in view when its main one isn\'t', floodCounties([wey], area, (c) => c === 'Hampshire').get('wey'), 'Hampshire')
+  const name = (c: string) => c
+  eq('outline: line under its main county', stretchLine(wey, 'Surrey', name), 'Also stretches into Hampshire.')
+  eq('outline: line under another county', stretchLine(wey, 'Hampshire', name), 'Mostly in Surrey. Also stretches into Hampshire.')
+  eq('outline: no line for one county', stretchLine(one, 'Surrey', name), null)
+}
 
 // ---- real postcodes, when the data repo is beside this one ----
 const dataDir = new URL('../../riverwatcher-data/data/', import.meta.url)

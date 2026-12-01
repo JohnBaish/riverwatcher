@@ -17,6 +17,7 @@ import {
 } from './lib/history.ts'
 import { englishName, normRiver } from './lib/rivers.ts'
 import { cleanReadings, daysFromReadings, hourlyAverages, spikes, usualOfReadings } from './lib/days.ts'
+import { cellsInside, placeFromGrid } from './lib/floodPlaces.ts'
 import { dayFileVerdict, expectedGauges, fetchDayRows, todayHours, addSamples, flatOrStuck, floodsInForce, floodsOrLast, isSilent, latestLine, readingsByMeasure } from './lib/collect.ts'
 
 let passed = 0
@@ -238,6 +239,18 @@ eq('the last 24 hours\' average', average24([['2026-10-29T10:00:00Z', 9], ['2026
   let asked = 0
   const late = await fetchDayRows(async () => page(10), parse, 10, () => asked++ < 2)
   eq('out of time: unfinished', [late.pages, late.finished, late.stopped], [2, false, 'out of time'])
+  // Flood areas by their outline (John, December 2nd 2026). A made-up grid: west of column 0 is
+  // Surrey, east is Hampshire; the combined area takes Hampshire only.
+  {
+    const at = (i: number) => (i < 0 ? { county: 'Surrey', combos: [] } : { county: 'Hampshire', combos: ['CSE'] })
+    const block = (i0: number, i1: number, rows: number) => { const o: [number, number][] = []; for (let i = i0; i < i1; i++) for (let j = 0; j < rows; j++) o.push([i, j]); return o }
+    eq('outline: most land decides the main county', placeFromGrid(block(-20, 2, 10), 100, (i) => at(i)), { m: 'Surrey', ha: 220 })
+    eq('outline: a strip less than 200 m into the other county doesn\'t count', placeFromGrid(block(-20, 2, 10), 100, (i) => at(i)).a, undefined)
+    const wide = placeFromGrid(block(-20, 6, 10), 100, (i) => at(i))
+    eq('outline: 600 m in, more than 5 hectares deep: it stretches in, and the combined area takes it', [wide.m, wide.a, wide.c], ['Surrey', ['Hampshire'], ['CSE']])
+    eq('outline: most of it inside a combined area takes it', placeFromGrid(block(-2, 20, 2), 100, (i) => at(i)).c, ['CSE'])
+    eq('outline: the grid cells inside a square 1 km across', cellsInside([[[0, 0], [1000, 0], [1000, 1000], [0, 1000], [0, 0]]], 100).length, 100)
+  }
   // The count check (John, December 1st 2026), with November's real figures.
   const week = [2848, 2847, 2853, 2884, 2871, 2878, 2874]
   eq('expected: the middle of the last week', expectedGauges(week, 2760), 2871)

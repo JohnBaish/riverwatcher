@@ -119,12 +119,15 @@ function Area({ kind, name, os, refs, floodOrder, parts }: { kind: AreaKind; nam
       <Waiting loaded={loaded}>
         {({ gauges: all, hours }) => {
           const gauges = areaGauges(all, kind, os, refs)
-          const floods = areaFloods(meta.floods, all, (g) => inArea(g, kind, os, refs))
-          // Grouped by county, beyond a single county (John, November 30th 2026).
-          const of = kind === 'county' ? null : floodCounties(floods, all)
+          const floods = areaFloods(meta.floods, all, { kind, os, combo: kind === 'combination' ? name : undefined }, (g) => inArea(g, kind, os, refs))
+          const countyName = (c: string) => meta.counties.find((x) => x.os === c)?.name ?? c
+          // Grouped by county, beyond a single county (John, November 30th 2026), each under its
+          // main county, or the first county it reaches inside this view (John, December 2nd).
+          const viewCounties = new Set(gauges.map((g) => g.county))
+          const of = kind === 'county' ? null : floodCounties(floods, all, (c) => kind === 'england' || viewCounties.has(c))
           const counties: FloodCounties | undefined = of ? {
             of, order: countyOrder([...new Set(of.values())], all, meta.regions.map((r) => r.os), floodOrder),
-            name: (c) => meta.counties.find((x) => x.os === c)?.name ?? c,
+            name: countyName,
             part: (c) => parts?.[c],
           } : undefined
           // A county or a combined area lists every gauge; a region or England, the ten
@@ -157,7 +160,7 @@ function Area({ kind, name, os, refs, floodOrder, parts }: { kind: AreaKind; nam
           const rows = (gs: PageGauge[], list: ListId) => <Rows gauges={gs} kind={kind} list={list} chosen={choice} onSelect={select} narrow={narrow} spark={spark} detail={detail} />
           return (
             <>
-              <FloodList floods={floods} fold={kind === 'county' ? 'alerts' : 'both'} counties={counties} />
+              <FloodList floods={floods} fold={kind === 'county' ? 'alerts' : 'both'} counties={counties} here={kind === 'county' && os ? { county: os, name: countyName } : undefined} />
               <section className="source">
                 <div className="section-head"><h3>Summary</h3></div>
                 <div className="card roundup"><p>{areaSummary(name, gauges, ctx, where).join(' ')}</p></div>

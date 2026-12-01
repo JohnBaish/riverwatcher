@@ -18,8 +18,11 @@ export type CombinationDef = {
   floodOrder: string[]
 }
 
-const ENDING = ' A gauge is included if it stands inside one of these areas. A flood alert or warning is included if the'
-  + ' river gauge nearest to the middle of its flood area is in this combined area.'
+// The flood sentence changed with placing flood warnings by their outline (drafted for John,
+// December 2nd 2026); it was "… if the river gauge nearest to the middle of its flood area is in
+// this combined area."
+const ENDING = ' A gauge is included if it stands inside one of these areas. A flood alert or warning is included if most'
+  + ' of its flood area is in this combined area, or at least 5 hectares of it lie more than 200 metres inside.'
 
 export const COMBINATIONS: CombinationDef[] = [
   {
