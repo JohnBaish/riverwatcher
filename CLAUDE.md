@@ -94,6 +94,20 @@ Scope (decided by John):
 
 ## Log
 
+### December 1st 2026: day files checked against the expected number of gauges (branch `day-file-count`, merged; Claude Code)
+
+**John:** a safety net, so a day file cut short another way can't go unnoticed (the 14 in November were all logged
+"finished"); merge in Claude's own time. **What:** `expectedGauges` and `dayFileVerdict` in `scripts/lib/collect.ts`;
+the collector (`collect.ts`, part 4) counts a new day file's gauges against the middle of the last week's day files
+(those not marked incomplete), or the gauges reporting now if more. Less than 95%: not saved, a yellow warning, and
+`short` in the run log; the next hour tries again. On the third short try it's saved with `incomplete: { gauges,
+expected }`, so nothing is lost. Would have caught all 14 (November 19th's 2,697 against about 2,870). **Repairs:** all
+14 cut-short day files made again with `scripts/repair-days.ts` and pushed to the data repo (each now 2,853 to 2,884
+gauges; none since October short). **Verified:** checks 157 + 206 (new: the expected count, the verdicts with
+November's real counts), types; the real collector on a copy of the data, with the last week's files made to look
+twice as big: run 1 held November 30th back (2,853 against 5,848, warning, logged short, no file); run 3 (two short
+tries in the log) saved it marked incomplete. **Merged** to `main` at John's word, after checks.
+
 ### December 1st 2026: more historical context in each gauge's details (branch `context-lines`, merged; Claude Code)
 
 **John:** yes to "Any time of year" and the distance below the record, "How often" in its long version;
