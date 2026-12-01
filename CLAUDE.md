@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### December 1st 2026: single faulty drops left out (branch `claude/dreamy-archimedes-cji64y`, not merged; Claude Code)
+### December 1st 2026: single faulty drops left out (branch `claude/dreamy-archimedes-cji64y`, merged; Claude Code)
 
 **John:** yes to fixing the spike on Reading's chart. **Found:** on November 24th one hourly figure was 5.88 m between
 6.79 m and 6.78 m, and the day's usual level 4.97 m (so one 15-minute reading near 3.15 m). **What:** `spikes`,
@@ -108,6 +108,8 @@ million stored hourly figures: 158 drops in 81 gauges (Trenear 3.60 m to −22.3
 checks 148 + 181 (new: Reading's real hours, a bore-shaped rise kept, a lasting fall kept, a small dip kept, gaps, the
 day's level with and without the fix), `tsc -b`, lint, build; RG4 at 1200px and 390px with touch: Reading's two-week and
 six-week charts without the spike, now scaled 6.7 m to 6.9 m; no errors, no sideways scrolling.
+**Merged** to `main` at John's word (fast-forward; checks 148 + 181, `tsc -b` and build clean first). From the next
+hourly update, new days are cleaned as they're made. The historical-context rows stay a mock-up (`design/context-sentences/`).
 ### December 1st 2026: more historical context in words, ideas (notes only, straight to `main`; Claude Code)
 
 John asked for sentences beyond "for the time of year" and the record. Tried on today's data:
