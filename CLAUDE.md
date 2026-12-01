@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### December 1st 2026: more historical context in each gauge's details (branch `context-lines`, not merged; Claude Code)
+### December 1st 2026: more historical context in each gauge's details (branch `context-lines`, merged; Claude Code)
 
 **John:** yes to "Any time of year" and the distance below the record, "How often" in its long version;
 "Daily rise" dropped (it repeats "Up 131 cm in the last 24 hours"); "Last 12 months" parked until each
@@ -115,12 +115,13 @@ since November 2009". Both true but contradictory-looking: "Since" compares the 
 level, and the line is left out when it names the same year as "Since" (`repeatsSince`). Jeffy Knotts: "since November
 2023"; 778 gauges get the line. Checks 149 + 206.
 
-**Found while checking (same branch, not merged):** the collector took any page of the EA's bulk list shorter than
+**Found while checking (same branch):** the collector took any page of the EA's bulk list shorter than
 10,000 rows as the end. The EA sometimes sends a short page partway (November 30th's first page: 9,951 rows), so 14 day
 files since November 3rd are cut short (November 30th 77 gauges, November 5th 92, November 10th to 12th about 350; the
 run log marks them finished). Fix: only an empty page ends the list (`fetchDayRows`; the EA answers an empty page past
 the end with 200). `scripts/repair-days.ts <data> <dates…>` remakes such days from the live feed (which keeps about
 four weeks). Tried on a copy of the data: the fixed collector made November 30th with 41 pages, 2,853 gauges.
+**Merged** to `main` at John's word (fast-forward; checks 149 + 206, `tsc -b` and build clean first).
 
 ### December 1st 2026: context rows, decisions (notes only, straight to `main`; Claude Code)
 
