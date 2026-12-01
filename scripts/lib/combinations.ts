@@ -21,8 +21,9 @@ export type CombinationDef = {
 // The flood sentence changed with placing flood warnings by their outline (drafted for John,
 // December 2nd 2026); it was "… if the river gauge nearest to the middle of its flood area is in
 // this combined area."
-const ENDING = ' A gauge is included if it stands inside one of these areas. A flood alert or warning is included if most'
-  + ' of its flood area is in this combined area, or at least 5 hectares of it lie more than 200 metres inside.'
+const ENDING = ' A gauge is included if it stands inside one of these areas. A flood alert or warning is included if at least'
+  + ' 5 hectares of its flood area lie more than 200 metres inside this combined area (or most of it does, for a very small'
+  + ' flood area). One covering more than one county is listed once, under the county with most of its flood area.'
 
 export const COMBINATIONS: CombinationDef[] = [
   {
