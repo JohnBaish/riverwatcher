@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### December 1st and 2nd 2026: flood alerts placed by their flood area's outline (branch `flood-outlines`, not merged; Claude Code)
+### December 1st and 2nd 2026: flood alerts placed by their flood area's outline (branch `flood-outlines`, merged; Claude Code)
 
 **John:** go ahead with the outline rule agreed after the trial; then, from the mock-up: the card names every county
 neutrally, "Covers parts of Berkshire and Surrey." (alphabetical; which has most doesn't matter); a county shows every
@@ -116,6 +116,9 @@ largest part of its flood area."; "About these figures" gains the same rule for 
 the views, grouping, the line), `tsc -b`, lint, build; the November 30th trial's areas give the expected counties; the
 page with tonight's 35 and with all 4,225 at 1200px and 390px with touch, light and dark (Berkshire, Cumbria, Central
 Southern England, England): the lines, no errors, no sideways scrolling (`design/previews/flood-outlines/`).
+**Merged** to `main` at John's word (fast-forward; checks 162 + 215, `tsc -b` and build clean first). Next, agreed:
+one gauge per flood card, option A (the gauge inside the flood area highest for the time of year, as "the most
+unusual"), left off when none is high; wording to settle.
 
 ### December 1st 2026: day files checked against the expected number of gauges (branch `day-file-count`, merged; Claude Code)
 
