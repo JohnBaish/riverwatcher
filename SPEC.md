@@ -235,8 +235,17 @@ with the switch).
    the chart, and the comparisons:
    - "Higher than on 61% of late October days since 2000." (Greta Bridge; not at held gauges);
    - "The highest for the time of year since 2025." (Keswick Campsite; only when high or low; not at held gauges);
+   - "Any time of year: Its peak on November 18th was its highest at any time of year since
+     February 2026." ("Now at its highest …" when the peak is today or yesterday): the last
+     fortnight's highest usual level against every day since; only when it hadn't been matched for
+     six months or more (John, December 1st 2026; scripts/lib/context.ts);
+   - "How often: It has reached this level in only 14 of the last 32 years. In those years, it was
+     this high at some point in about four weeks of the year." (Reading): only when that's fewer
+     than half the full years, with at least five; at a held gauge only when high (John, December
+     1st 2026, the long version);
    - "A year ago: 6.71 m, normal for the time of year." (Reading);
-   - "Highest on record: 7.54 m, on January 7th 2024." (Reading; corrected in stage 1, October 30th:
+   - "Highest on record: 7.54 m, on January 7th 2024, 69 cm higher than now." (Reading; the distance
+     from the latest reading, added December 1st 2026; corrected in stage 1, October 30th:
      the mock-up's 7.44 m on January 8th left out days with no lowest level)
 6. **The chart:** two, four, six, 10 or 26 weeks or a year, starting on two weeks and remembered
    on the device (John may review). Hourly averages up to six weeks, daily averages beyond. Shaded

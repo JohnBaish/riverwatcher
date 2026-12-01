@@ -3,8 +3,9 @@
 // needed, so `npm run check` tests them (scripts/check-page.ts).
 
 import { timeOfYear, type Word } from '../../scripts/lib/history.ts'
-import { capital, clock, dateYear, metres, milesBetween, monthYear, weekday } from './format.ts'
+import { capital, clock, dateYear, dayMonth, metres, milesBetween, monthYear, weekday } from './format.ts'
 import type { PageGauge } from './pageTypes.ts'
+import { countOf, numberWord } from './words.ts'
 
 /** The nearest five within 10 miles (SPEC §7.4). */
 export const NEAR_MILES = 10
@@ -173,10 +174,30 @@ export function comparisons(g: PageGauge, c: Ctx): [string, string][] {
       : (p <= 0.5 ? `Lower than on any ${toy} day since ${g.fromYear}.` : `Lower than on ${Math.round(100 - p)}% of ${toy} days since ${g.fromYear}.`)])
   }
   if (g.since && !isSilent(g)) out.push(['Since', g.since.year ? `The ${g.since.way} for the time of year since ${g.since.year}.` : `The ${g.since.way} for the time of year since records began in ${g.fromYear}.`])
+  // More historical context (John, December 1st 2026; scripts/lib/context.ts).
+  if (g.anyTime && !isSilent(g)) {
+    const a = g.anyTime
+    const when = a.since ? monthYear(a.since) : `records began in ${g.fromYear}`
+    out.push(['Any time of year', a.ongoing
+      ? `Now at its highest at any time of year since ${when}.`
+      : `Its peak on ${dayMonth(a.peak)} was its highest at any time of year since ${when}.`])
+  }
+  if (g.often && !isSilent(g)) {
+    const o = g.often
+    out.push(['How often', o.reached
+      ? `It has reached this level in only ${numberWord(o.reached)} of the last ${numberWord(o.years)} years. In ${o.reached === 1 ? 'that year' : 'those years'}, it was this high at some point in about ${countOf(o.weeks, 'week')} of the year.`
+      : `It hasn’t reached this level in any of the last ${numberWord(o.years)} full years.`])
+  }
   if (j.basis === 'typical' && g.typical) out.push(['Normal range', `The Environment Agency gives ${metres(g.typical[0])} to ${metres(g.typical[1])} as this gauge's normal range, all year round. It has no long record to compare with past years.`])
   if (j.basis === 'none') out.push(['No long record', "This gauge has no long record, and the Environment Agency gives no normal range for it, so its level can't be compared with past years."])
   if (g.yearAgo) out.push(['A year ago', g.yearAgo.word ? `${metres(g.yearAgo.v)}, ${g.yearAgo.word} for the time of year.` : `${metres(g.yearAgo.v)}.`])
-  if (g.record) out.push(['Highest on record', `${metres(g.record.v)}, on ${dateYear(g.record.date)}.`])
+  if (g.record) {
+    // How far below the record the latest reading is (John, December 1st 2026), worked out from
+    // the reading shown, not a daily level.
+    const gap = g.now && !isSilent(g) ? Math.round((g.record.v - g.now.v) / 10) : 0
+    const below = gap >= 1 ? `, ${gap >= 100 ? metres(gap * 10) : `${gap} cm`} higher than now` : ''
+    out.push(['Highest on record', `${metres(g.record.v)}, on ${dateYear(g.record.date)}${below}.`])
+  }
   if (g.gaps.length) out.push(['History incomplete', g.gaps.map((x) => `No records from ${monthYear(x.from)} to ${x.to ? monthYear(x.to) : 'now'}.`).join(' ')])
   return out
 }

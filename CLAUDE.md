@@ -94,6 +94,21 @@ Scope (decided by John):
 
 ## Log
 
+### December 1st 2026: more historical context in each gauge's details (branch `context-lines`, not merged; Claude Code)
+
+**John:** yes to "Any time of year" and the distance below the record, "How often" in its long version;
+"Daily rise" dropped (it repeats "Up 131 cm in the last 24 hours"); "Last 12 months" parked until each
+day's highest reading is stored (option C). And: keep the running list of what's still to decide in the
+tracker's Open questions (done). **What:** `scripts/lib/context.ts` (`anyTime`, `howOften`), worked out at
+build time in `pageData.ts` from each day's usual level (the last year's day files, today's so far, then
+the history's weeks); `anyTime` and `often` on `PageGauge`; the sentences in `comparisons` (`view.ts`),
+after "Since"; the record line ends ", 69 cm higher than now." (from the latest reading; none when silent
+or at or above the record). SPEC §7.5. On today's 6.10am figures: 945 gauges get "Any time of year", 32
+"How often". **Verified:** checks 148 + 199 (new: the wording, the order, both rules on a made-up
+history), `tsc -b`, lint, build; RG4 (Reading), LA22 (Jeffy Knotts) and TQ7 (Loddiswell) at 1200px and
+390px with touch, light and dark: the rows in place, no errors, no sideways scrolling
+(`design/previews/context-lines/`).
+
 ### December 1st 2026: context rows, decisions (notes only, straight to `main`; Claude Code)
 
 John: "Daily rise" as a figure only, comparisons much later; "Last 12 months" parked until option C

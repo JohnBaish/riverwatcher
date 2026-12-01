@@ -10,6 +10,7 @@ import type { Flood, LatestLine } from './collect.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './combinations.ts'
 import { LEFT_OUT, type HeldReason } from './gauges.ts'
 import { behaveLikeRivers } from './heldCheck.ts'
+import { anyTime, howOften } from './context.ts'
 import { withoutSpikes } from './days.ts'
 import { dayOfYear, judge, levelsFor, metresOf, percentBelow, sinceYear, TABLE_STEP_DAYS, wordFor, type History, type Word } from './history.ts'
 import type { PageDaily, PageGauge, PageHours, PageJudgement, PageMeta } from '../../src/lib/pageTypes.ts'
@@ -88,6 +89,9 @@ export function pageGauge(g: GaugeLine, line: LatestLine | null, h: History | nu
     now: line ? { v: line[0], age: line[1], mean: line[2], ch: line[3] } : null,
     j, fromYear: h?.fromYear ?? null, since, heldSince, yearAgo,
     record: h ? { v: h.record.high.value, date: h.record.high.date } : null,
+    anyTime: null,
+    // At a held gauge only high levels are spoken of (SPEC §4.6).
+    often: level !== null && (!held || (j.basis === 'held' && j.word)) ? howOften(h, level) : null,
     gaps: h?.gaps ?? [],
     typical: g.typical ? [Math.round(g.typical[0] * 1000), Math.round(g.typical[1] * 1000)] : null,
     span,
@@ -260,6 +264,16 @@ export function pageData(dir = dataDir()): PageData {
   const pageGauges = gauges.map((g) =>
     pageGauge(free.has(g.ref) ? { ...g, held: null } : g, latest.gauges[g.ref] ?? null, histories.get(g.ref) ?? null, !!quiet[g.ref], date, fits(g.ref, ago?.gauges[g.ref]?.u),
       places[g.ref] ? { name: places[g.ref].name, far: places[g.ref].far } : null))
+
+  // "Any time of year": each day's usual level for the last year, then today's so far (the middle
+  // of today's hours, with at least six), the same measure as the history's.
+  for (const pg of pageGauges) {
+    const v: [string, number][] = []
+    for (const f of yearFiles) { const u = fits(pg.ref, f.gauges[pg.ref]?.u); if (u !== null) v.push([f.date, u]) }
+    const th = withToday && todayFile ? (todayFile.gauges[pg.ref] ?? []).filter((x): x is number => x !== null) : []
+    if (th.length >= 6) { const u = fits(pg.ref, Math.round((Math.max(...th) + Math.min(...th)) / 2)); if (u !== null && todayFile) v.push([todayFile.date, u]) }
+    pg.anyTime = anyTime(v, histories.get(pg.ref) ?? null)
+  }
 
   const daily: PageDaily['g'] = {}
   for (const g of gauges) {

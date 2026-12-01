@@ -20,6 +20,7 @@ import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
 import { cleanDay, deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
 import type { History } from './lib/history.ts'
 import { andList } from '../src/lib/words.ts'
+import { anyTime, howOften, weekDate } from './lib/context.ts'
 
 let passed = 0
 const failures: string[] = []
@@ -88,7 +89,7 @@ const c: Ctx = { made: '2026-10-31T10:04:00Z', date: '2026-10-31' }
 const base: PageGauge = {
   ref: 'X', name: 'Weston', river: 'River Test', lat: 51, long: -1, held: null, lake: false, toSeaKm: 50, joins: null, county: null, region: null, place: null, quiet: false,
   now: { v: 1210, age: 20, mean: 1200, ch: -50 }, j: { basis: 'history', word: 'normal', percent: 55.2 }, fromYear: 2002,
-  since: null, heldSince: null, yearAgo: { v: 840, word: 'normal' }, record: { v: 5350, date: '2015-12-05' }, gaps: [], typical: null, span: [800, 2000],
+  since: null, heldSince: null, yearAgo: { v: 840, word: 'normal' }, record: { v: 5350, date: '2015-12-05' }, anyTime: null, often: null, gaps: [], typical: null, span: [800, 2000],
 }
 const g = (o: Partial<PageGauge>): PageGauge => ({ ...base, ...o })
 eq('chip: normal', chip(base, c), { text: 'Normal for late October', kind: 'normal' })
@@ -111,13 +112,13 @@ eq('no held note', heldNote(base), null)
 eq('comparisons, normal with a gap', comparisons(g({ gaps: [{ from: '2023-05-01', to: '2024-05-06' }] }), c), [
   ['This time of year', 'Higher than on 55% of late October days since 2002.'],
   ['A year ago', '0.84 m, normal for the time of year.'],
-  ['Highest on record', '5.35 m, on December 5th 2015.'],
+  ['Highest on record', '5.35 m, on December 5th 2015, 4.14 m higher than now.'],
   ['History incomplete', 'No records from May 2023 to May 2024.'],
 ])
 eq('comparisons, low, the lowest since', comparisons(g({ j: { basis: 'history', word: 'very low', percent: 4.4 }, since: { way: 'lowest', year: 2022 }, yearAgo: null, gaps: [{ from: '2025-08-01', to: null }] }), c), [
   ['This time of year', 'Lower than on 96% of late October days since 2002.'],
   ['Since', 'The lowest for the time of year since 2022.'],
-  ['Highest on record', '5.35 m, on December 5th 2015.'],
+  ['Highest on record', '5.35 m, on December 5th 2015, 4.14 m higher than now.'],
   ['History incomplete', 'No records from August 2025 to now.'],
 ])
 eq('comparisons, since records began', comparisons(g({ j: { basis: 'history', word: 'very high', percent: 99.8 }, since: { way: 'highest', year: 0 }, yearAgo: null, record: null }), c), [
@@ -126,7 +127,7 @@ eq('comparisons, since records began', comparisons(g({ j: { basis: 'history', wo
 ])
 eq('comparisons, held: no percentage or "since"', comparisons(g({ held: 'thames', j: { basis: 'held', word: null }, yearAgo: { v: 6720, word: null } }), c), [
   ['A year ago', '6.72 m.'],
-  ['Highest on record', '5.35 m, on December 5th 2015.'],
+  ['Highest on record', '5.35 m, on December 5th 2015, 4.14 m higher than now.'],
 ])
 eq('comparisons, the typical range', comparisons(g({ j: { basis: 'typical', word: 'within' }, typical: [132, 3100], fromYear: null, yearAgo: null, record: null }), c), [
   ['Normal range', "The Environment Agency gives 0.13 m to 3.10 m as this gauge's normal range, all year round. It has no long record to compare with past years."],
@@ -134,6 +135,33 @@ eq('comparisons, the typical range', comparisons(g({ j: { basis: 'typical', word
 eq('comparisons, no record', comparisons(g({ j: { basis: 'none' }, fromYear: null, yearAgo: null, record: null }), c), [
   ['No long record', "This gauge has no long record, and the Environment Agency gives no normal range for it, so its level can't be compared with past years."],
 ])
+
+// ---- more historical context (John, December 1st 2026) ----
+const row = (o: Partial<PageGauge>, k: string) => comparisons(g(o), c).find(([x]) => x === k)?.[1] ?? null
+eq('any time of year: a past peak', row({ anyTime: { peak: '2026-10-23', ongoing: false, since: '2025-01-09' } }, 'Any time of year'), 'Its peak on October 23rd was its highest at any time of year since January 2025.')
+eq('any time of year: now, since records began', row({ anyTime: { peak: '2026-10-31', ongoing: true, since: null } }, 'Any time of year'), 'Now at its highest at any time of year since records began in 2002.')
+eq('any time of year: not when silent', row({ anyTime: { peak: '2026-10-23', ongoing: false, since: '2025-01-09' }, now: { v: 1210, age: 600, mean: 1200, ch: null } }, 'Any time of year'), null)
+eq('how often: several years', row({ often: { reached: 14, years: 32, weeks: 4 } }, 'How often'), 'It has reached this level in only 14 of the last 32 years. In those years, it was this high at some point in about four weeks of the year.')
+eq('how often: one year, one week', row({ often: { reached: 1, years: 9, weeks: 1 } }, 'How often'), 'It has reached this level in only one of the last nine years. In that year, it was this high at some point in about one week of the year.')
+eq('how often: never', row({ often: { reached: 0, years: 12, weeks: 0 } }, 'How often'), 'It hasn’t reached this level in any of the last 12 full years.')
+eq('record: centimetres below', row({ now: { v: 6850, age: 20, mean: 6800, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024, 69 cm higher than now.')
+eq('record: at or above it, no distance', row({ now: { v: 7545, age: 20, mean: 7500, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024.')
+eq('record: silent, no distance', row({ now: { v: 6850, age: 600, mean: 6800, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024.')
+eq('the new rows sit after "Since"', comparisons(g({ since: { way: 'highest', year: 2014 }, j: { basis: 'history', word: 'very high', percent: 97 }, anyTime: { peak: '2026-10-23', ongoing: false, since: '2025-01-09' }, often: { reached: 3, years: 20, weeks: 2 } }), c).map(([k]) => k),
+  ['This time of year', 'Since', 'Any time of year', 'How often', 'A year ago', 'Highest on record'])
+{
+  const weeks = (year: number, top: number) => ({ year, high: Array.from({ length: 52 }, (_, w) => (w === 5 ? top : 500)), low: Array<number | null>(52).fill(400) })
+  const hist = { fromYear: 2010, lastDay: '2026-08-31', weeks: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019].map((y) => weeks(y, y === 2015 ? 2000 : 900)) } as unknown as History
+  const days = (vals: number[]): [string, number][] => vals.map((v, i) => [new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10), v])
+  eq('anyTime: a peak matched only in the history', anyTime(days([...Array(20).fill(500), ...Array(13).fill(600), 1500]), hist), { peak: '2026-11-03', ongoing: true, since: weekDate(2015, 5) })
+  eq('anyTime: never matched, since records began', anyTime(days([...Array(20).fill(500), 2500, ...Array(13).fill(600)]), hist), { peak: '2026-10-21', ongoing: false, since: null })
+  eq('anyTime: matched less than six months before, nothing', anyTime(days([700, ...Array(30).fill(500), 650]), hist), null)
+  eq('anyTime: too few days', anyTime(days([500, 900]), hist), null)
+  eq('anyTime: no history and never matched, nothing', anyTime(days([...Array(20).fill(500), 2500, ...Array(13).fill(600)]), null), null)
+  eq('howOften: reached in one year of ten, in one week', howOften(hist, 1500), { reached: 1, years: 10, weeks: 1 })
+  eq('howOften: reached most years, nothing', howOften(hist, 800), null)
+  eq('howOften: no history', howOften(null, 1500), null)
+}
 
 // ---- the nearest five and the groups ----
 const at: [number, number] = [51, -1]
@@ -309,7 +337,7 @@ if (existsSync(new URL('gauges.json', dataDir))) {
   eq('RG4: the Thames, the Kennet, then the Loddon added', rg4.map((gr) => [gr.name, gr.extra]), [['River Thames', false], ['River Kennet', false], ['River Loddon', true]])
   eq('RG4: the Thames upstream to downstream', rg4[0].items.map((i) => i.g.name), ['Mapledurham Lock', 'Reading', 'Caversham Lock', 'Sonning Lock'])
   eq('RG4: the Kennet joins between Caversham Lock and Sonning Lock', rg4[1].joins, 'Joins the Thames between Caversham Lock and Sonning Lock.')
-  eq("RG4: Reading's record", comparisons(rg4[0].items[1].g, { made: p.meta.made, date: p.meta.date }).find(([k]) => k === 'Highest on record')?.[1], '7.54 m, on January 7th 2024.')
+  eq("RG4: Reading's record", comparisons(rg4[0].items[1].g, { made: p.meta.made, date: p.meta.date }).find(([k]) => k === 'Highest on record')?.[1]?.replace(/, [0-9.]+ c?m higher than now/, ''), '7.54 m, on January 7th 2024.')
   const ca12 = view('CA12')
   eq('CA12: the Greta joins the Derwent above Portinscale', ca12.find((gr) => gr.name === 'River Greta')?.joins, 'Joins the Derwent above Portinscale.')
   eq('CA12: Derwentwater has its own card', ca12.some((gr) => gr.name === 'Derwentwater'), true)

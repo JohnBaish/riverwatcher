@@ -31,6 +31,8 @@ export const shortDate = (t: Date) => { const p = ukParts(t); return `${MONTHS[p
 /** "January 7th 2024", from YYYY-MM-DD. */
 export const dateYear = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${ordinal(d)} ${y}` }
 /** "August 2003", from YYYY-MM-DD. */
+/** "November 23rd". */
+export const dayMonth = (iso: string) => { const [, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${ordinal(d)}` }
 export const monthYear = (iso: string) => { const [y, m] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${y}` }
 
 /** A level in metres from mm: "0.26 m". */

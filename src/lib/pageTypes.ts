@@ -73,6 +73,13 @@ export type PageGauge = {
   /** The usual level on the same date a year ago, and its word (null where not said). */
   yearAgo: { v: number; word: Word | null } | null
   record: { v: number; date: string } | null
+  /** "Any time of year" (John, December 1st 2026; scripts/lib/context.ts): the date of the last
+   *  fortnight's highest usual level, whether that's today or yesterday, and the last time it was
+   *  matched (a date, or null for "since records began"). Null when not worth saying. */
+  anyTime: { peak: string; ongoing: boolean; since: string | null } | null
+  /** "How often": in how many of the full years on record it reached today's level, and in
+   *  about how many weeks of those years. Null unless that's fewer than half the years. */
+  often: { reached: number; years: number; weeks: number } | null
   gaps: { from: string; to: string | null }[]
   typical: [number, number] | null
   /** The chart's height covers at least this: the lowest 10% and highest 90% levels at any
