@@ -40,3 +40,15 @@ real ones have 7 ha or more beyond 200 m, even when small: West Dorset into Devo
 Lim), Rivers Otter and Sid into Somerset (10 ha), Upper Bristol Avon into Gloucestershire (104 ha).
 Suggested rule: another county (or a combined area) counts when at least 5 hectares of the flood area's
 land lies more than 200 m inside it.
+
+## Part 3: which gauges lie inside each flood area (December 1st 2026)
+
+John asked whether an alert or warning could be linked to gauges: those inside its flood area, and
+inside the area being viewed. `gauges-in.mjs` (same folder, run where `proj4` is installed:
+`node gauges-in.mjs <outlines folder> <data folder>`) tests every gauge against each outline. For
+last night's 31: **every one has at least one gauge inside**. The two warnings (small areas) have one
+each (Keswick Campsite; Grasmere Broadgate Meadow); the alerts have 1 to 18 (Rivers Otter and Sid 18,
+Upper Bristol Avon 17, River Teign area 16, West Dorset 15). A few gauges sit just outside an outline's
+edge (2 to 24 m: Burrow Beck, Kendal Buttery Well Road, Ottery Kennaway Road), so a 50 m margin would
+take them in. Being inside an area doesn't mean a gauge triggered the alert; the EA doesn't say which
+gauges it used.

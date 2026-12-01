@@ -94,6 +94,12 @@ Scope (decided by John):
 
 ## Log
 
+### December 1st 2026: which gauges lie inside each flood area (notes only, straight to `main`; Claude Code)
+
+John asked about linking an alert or warning to the gauges inside its flood area (and the area being viewed), in
+preparation for the outline work. Tested on last night's 31 (`design/flood-outlines-trial/`, part 3): every one has
+at least one gauge inside; warnings one each, alerts 1 to 18; a 50 m margin catches gauges on the edge. Design ideas
+put to John; nothing on the site changed.
 ### November 30th 2026: flood-area outlines, a trial (notes only, straight to `main`; Claude Code)
 
 John asked what placing alerts by their flood area's outline would involve, and agreed a short trial (nothing on the
