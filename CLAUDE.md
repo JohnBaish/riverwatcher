@@ -94,6 +94,10 @@ Scope (decided by John):
 
 ## Log
 
+### December 2nd 2026: a page left open picks up a new build by itself (straight to `main`; Claude Code)
+
+**Why** (John, after Refueller's fix on November 30th): a page left open across a rebuild, such as a Home Screen app with no easy refresh, kept the old file list in memory, so it showed old figures and could fail when it asked for a renamed file. **What:** each build writes `build.json` with its own name (the build time, also built into the page; `buildStamp` in `vite.config.ts`); `src/lib/newBuild.ts` reloads the page when a newer build is out, checked when a gauges or chart file fails to load (`load.ts`), as those are renamed by every hourly rebuild, and whenever the page comes back into view (`src/lib/newBuildWatch.ts`: `visibilitychange`, and `pageshow` from Safari's memory); at most one reload per build (sessionStorage), so a file really missing from a new build shows the usual message rather than looping. Where you were is kept (the address after "#" and the choices on the device). **Verified:** checks 165 + 219, lint; build; in Chromium as an iPhone 13 against the built site with a pretend rebuild (every file renamed and a new `build.json` swapped in while the page was open): opening a view after it reloads once and shows the new figures; coming back to the page after it reloads; with no rebuild, nothing reloads; a new build missing a file reloads once, then shows the usual message; no page errors. Nothing on screen changes, so not checked at other sizes. **Couldn't check:** a real iPhone Home Screen app. Straight to `main` at John's word.
+
 ### December 2nd 2026: each day's highest reading, begun (branch `day-highs`, merged; Claude Code)
 
 **John:** start building the history for "Last 12 months" (option C). **What so far:** `highestOfReadings` in

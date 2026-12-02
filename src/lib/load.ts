@@ -3,6 +3,7 @@
 // is sent.
 
 import { useEffect, useState } from 'react'
+import { reloadIfNewer } from './newBuild.ts'
 import type { PageDaily, PageGauge, PageHours } from './pageTypes.ts'
 
 export type Parts = { gauges: PageGauge[]; hours: PageHours; hours42: PageHours; daily: PageDaily }
@@ -20,7 +21,12 @@ export function load<K extends Name>(name: K): Promise<Parts[K]> {
   let p = cache.get(name)
   if (!p) {
     // A failed load isn't kept, so it can be tried again.
-    p = loaders[name]().catch((e: unknown) => { cache.delete(name); throw e })
+    p = loaders[name]().catch(async (e: unknown) => {
+      cache.delete(name)
+      // Most likely a page left open across a rebuild: reload with the new build if there is one.
+      if (await reloadIfNewer()) return new Promise<never>(() => {})
+      throw e
+    })
     cache.set(name, p)
   }
   return p as Promise<Parts[K]>
