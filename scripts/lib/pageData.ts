@@ -10,7 +10,7 @@ import type { Flood, LatestLine } from './collect.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './combinations.ts'
 import { LEFT_OUT, type HeldReason } from './gauges.ts'
 import { behaveLikeRivers } from './heldCheck.ts'
-import { anyTime, howOften, repeatsSince, yearHigh } from './context.ts'
+import { anyTime, howOften, plausibleHigh, repeatsSince, yearHigh } from './context.ts'
 import { withoutSpikes } from './days.ts'
 import { dayOfYear, judge, levelsFor, metresOf, percentBelow, sinceYear, TABLE_STEP_DAYS, wordFor, type History, type Word } from './history.ts'
 import type { PageDaily, PageGauge, PageHours, PageJudgement, PageMeta } from '../../src/lib/pageTypes.ts'
@@ -280,8 +280,12 @@ export function pageData(dir = dataDir()): PageData {
     if (th.length >= 6) { const u = fits(pg.ref, Math.round((Math.max(...th) + Math.min(...th)) / 2)); if (u !== null && todayFile) v.push([todayFile.date, u]) }
     const a = anyTime(v, histories.get(pg.ref) ?? null, pg.now ? (pg.now.mean ?? pg.now.v) : null)
     pg.anyTime = repeatsSince(a, pg.since) ? null : a
-    // "Last 12 months": each day's highest reading (x).
-    pg.yearHigh = yearHigh(yearFiles.map((f) => [f.date, fits(pg.ref, f.gauges[pg.ref]?.x)]), date)
+    // "Last 12 months": each day's highest reading (x). A day's highest well above its hourly
+    // averages is a single faulty reading (Mitford Dam 19.02 m on November 23rd, its hours at most
+    // 9.64 m), so it's left out; and a year's highest above the gauge's record isn't shown, as a
+    // real new record can't be told from a fault (December 2nd 2026).
+    const yh = yearHigh(yearFiles.map((f) => [f.date, plausibleHigh(fits(pg.ref, f.gauges[pg.ref]?.x), f.gauges[pg.ref]?.h)]), date)
+    pg.yearHigh = yh && pg.record && yh.v > pg.record.v ? null : yh
   }
 
   const daily: PageDaily['g'] = {}

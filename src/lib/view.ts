@@ -198,13 +198,13 @@ export function comparisons(g: PageGauge, c: Ctx): [string, string][] {
     const on = y.date.slice(0, 4) === c.date.slice(0, 4) ? dayMonth(y.date) : dateYear(y.date)
     out.push(['Last 12 months', gap < 1
       ? 'Now at its highest in the last 12 months.'
-      : `Highest ${metres(y.v)}, on ${on}, ${gap >= 100 ? metres(gap * 10) : `${gap} cm`} higher than now.`])
+      : `Highest ${metres(y.v)}, on ${on}, ${gap >= 100 ? metres(gap * 10) : `${gap}\u00a0cm`} higher than now.`])
   }
   if (g.record) {
     // How far below the record the latest reading is (John, December 1st 2026), worked out from
     // the reading shown, not a daily level.
     const gap = g.now && !isSilent(g) ? Math.round((g.record.v - g.now.v) / 10) : 0
-    const below = gap >= 1 ? `, ${gap >= 100 ? metres(gap * 10) : `${gap} cm`} higher than now` : ''
+    const below = gap >= 1 ? `, ${gap >= 100 ? metres(gap * 10) : `${gap}\u00a0cm`} higher than now` : ''
     out.push(['Highest on record', `${metres(g.record.v)}, on ${dateYear(g.record.date)}${below}.`])
   }
   if (g.gaps.length) out.push(['History incomplete', g.gaps.map((x) => `No records from ${monthYear(x.from)} to ${x.to ? monthYear(x.to) : 'now'}.`).join(' ')])

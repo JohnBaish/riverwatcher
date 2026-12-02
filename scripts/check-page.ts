@@ -20,7 +20,7 @@ import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
 import { cleanDay, deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
 import type { History } from './lib/history.ts'
 import { andList } from '../src/lib/words.ts'
-import { anyTime, howOften, repeatsSince, weekDate, yearHigh } from './lib/context.ts'
+import { anyTime, howOften, repeatsSince, weekDate, plausibleHigh, yearHigh } from './lib/context.ts'
 
 let passed = 0
 const failures: string[] = []
@@ -143,7 +143,7 @@ eq('any time of year: now, since records began', row({ anyTime: { peak: '2026-10
 eq('any time of year: not when silent', row({ anyTime: { peak: '2026-10-23', ongoing: false, since: '2025-01-09' }, now: { v: 1210, age: 600, mean: 1200, ch: null } }, 'Any time of year'), null)
 eq('how often: several years', row({ often: { reached: 14, years: 32, weeks: 4 } }, 'How often'), 'It has reached this level in only 14 of the last 32 years. In those years, it was this high at some point in about four weeks of the year.')
 eq('how often: one year, one week', row({ often: { reached: 1, years: 9, weeks: 1 } }, 'How often'), 'It has reached this level in only one of the last nine years. In that year, it was this high at some point in about one week of the year.')
-eq('last 12 months: this year', row({ yearHigh: { v: 1420, date: '2026-03-25' } }, 'Last 12 months'), 'Highest 1.42 m, on March 25th, 21 cm higher than now.')
+eq('last 12 months: this year', row({ yearHigh: { v: 1420, date: '2026-03-25' } }, 'Last 12 months'), 'Highest 1.42 m, on March 25th, 21\u00a0cm higher than now.')
 eq('last 12 months: last year, metres', row({ yearHigh: { v: 2650, date: '2025-12-04' } }, 'Last 12 months'), 'Highest 2.65 m, on December 4th 2025, 1.44 m higher than now.')
 eq('last 12 months: now', row({ yearHigh: { v: 1214, date: '2026-10-30' } }, 'Last 12 months'), 'Now at its highest in the last 12 months.')
 eq('last 12 months: not when silent', row({ yearHigh: { v: 1420, date: '2026-03-25' }, now: { v: 1210, age: 600, mean: 1200, ch: null } }, 'Last 12 months'), null)
@@ -153,10 +153,13 @@ eq('last 12 months: before the record row', comparisons(g({ yearHigh: { v: 1420,
   for (let k = 365; k >= 1; k--) days.push([new Date(Date.parse('2026-12-02') - k * 864e5).toISOString().slice(0, 10), k === 200 ? 900 : 500])
   eq('year high: the top day', yearHigh(days, '2026-12-02'), { v: 900, date: days[165][0] })
   eq('year high: too few days', yearHigh(days.map(([d, v], i) => [d, i < 40 ? null : v] as [string, number | null]), '2026-12-02'), null)
+  eq('plausible high: a real peak', plausibleHigh(1950, Array.from({ length: 24 }, (_, i) => 1000 + i * 35)), 1950)
+  eq('plausible high: a single faulty reading (Mitford Dam)', plausibleHigh(19022, Array.from({ length: 24 }, () => 9600)), null)
+  eq('plausible high: no hours to check', plausibleHigh(1972, undefined), 1972)
   eq('year high: older days ignored', yearHigh([['2025-06-01', 5000], ...days], '2026-12-02')?.v, 900)
 }
 eq('how often: never', row({ often: { reached: 0, years: 12, weeks: 0 } }, 'How often'), 'It hasn’t reached this level in any of the last 12 full years.')
-eq('record: centimetres below', row({ now: { v: 6850, age: 20, mean: 6800, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024, 69 cm higher than now.')
+eq('record: centimetres below', row({ now: { v: 6850, age: 20, mean: 6800, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024, 69\u00a0cm higher than now.')
 eq('record: at or above it, no distance', row({ now: { v: 7545, age: 20, mean: 7500, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024.')
 eq('record: silent, no distance', row({ now: { v: 6850, age: 600, mean: 6800, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024.')
 eq('the new rows sit after "Since"', comparisons(g({ since: { way: 'highest', year: 2014 }, j: { basis: 'history', word: 'very high', percent: 97 }, anyTime: { peak: '2026-10-23', ongoing: false, since: '2025-01-09' }, often: { reached: 3, years: 20, weeks: 2 } }), c).map(([k]) => k),
@@ -379,7 +382,7 @@ if (existsSync(new URL('gauges.json', dataDir))) {
   eq('RG4: the Thames, the Kennet, then the Loddon added', rg4.map((gr) => [gr.name, gr.extra]), [['River Thames', false], ['River Kennet', false], ['River Loddon', true]])
   eq('RG4: the Thames upstream to downstream', rg4[0].items.map((i) => i.g.name), ['Mapledurham Lock', 'Reading', 'Caversham Lock', 'Sonning Lock'])
   eq('RG4: the Kennet joins between Caversham Lock and Sonning Lock', rg4[1].joins, 'Joins the Thames between Caversham Lock and Sonning Lock.')
-  eq("RG4: Reading's record", comparisons(rg4[0].items[1].g, { made: p.meta.made, date: p.meta.date }).find(([k]) => k === 'Highest on record')?.[1]?.replace(/, [0-9.]+ c?m higher than now/, ''), '7.54 m, on January 7th 2024.')
+  eq("RG4: Reading's record", comparisons(rg4[0].items[1].g, { made: p.meta.made, date: p.meta.date }).find(([k]) => k === 'Highest on record')?.[1]?.replace(/, [0-9.]+\s?c?m higher than now/, ''), '7.54 m, on January 7th 2024.')
   const ca12 = view('CA12')
   eq('CA12: the Greta joins the Derwent above Portinscale', ca12.find((gr) => gr.name === 'River Greta')?.joins, 'Joins the Derwent above Portinscale.')
   eq('CA12: Derwentwater has its own card', ca12.some((gr) => gr.name === 'Derwentwater'), true)

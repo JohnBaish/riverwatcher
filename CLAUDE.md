@@ -94,6 +94,21 @@ Scope (decided by John):
 
 ## Log
 
+### December 2nd 2026: "Last 12 months" in each gauge's details (branch `year-high`, not merged; Claude Code)
+
+**John:** go ahead with the line. **What:** a row before "Highest on record": "Highest 6.93 m, on December 18th 2025,
+21 cm higher than now." (the year left out for this year's dates; "Now at its highest in the last 12 months." when the
+latest reading is at or above it; not when silent). `yearHigh` and `plausibleHigh` in `scripts/lib/context.ts`, `yearHigh`
+on `PageGauge`, worked out in `pageData.ts` from each day file's `x`; shown only when at least 330 of the last 365 days
+have one. **Found:** the archive's daily highest is missing on scattered days (one gauge-day in seven); tested on the 33
+nearly complete gauges, those gaps hid the real peak in 17% of trials (typically 4 cm, one in ten more than 22 cm), so
+`fill-highs.ts` gained part 3: each missing day's highest from the archive's 15-minute readings (118,645 days, none
+failed; data repo `2677fd8`). Single faulty readings in the live feed (Mitford Dam 19.02 m, Ordsall 253 m) are left out
+when more than 20 cm (or a quarter of the day's range) above the day's hourly averages, and the line isn't shown when the
+year's highest is above the gauge's record (a new record can't be told from a fault). 1,900 gauges get the line. The
+distance figures ("21 cm") no longer break across lines. **Verified:** checks 165 + 230, `tsc -b`, lint, build; RG4 and
+LA2 at 1200px and 390px with touch, light and dark: no errors, no sideways scroll (`design/previews/year-high/`).
+
 ### December 2nd 2026: a page left open picks up a new build by itself (straight to `main`; Claude Code)
 
 **Why** (John, after Refueller's fix on November 30th): a page left open across a rebuild, such as a Home Screen app with no easy refresh, kept the old file list in memory, so it showed old figures and could fail when it asked for a renamed file. **What:** each build writes `build.json` with its own name (the build time, also built into the page; `buildStamp` in `vite.config.ts`); `src/lib/newBuild.ts` reloads the page when a newer build is out, checked when a gauges or chart file fails to load (`load.ts`), as those are renamed by every hourly rebuild, and whenever the page comes back into view (`src/lib/newBuildWatch.ts`: `visibilitychange`, and `pageshow` from Safari's memory); at most one reload per build (sessionStorage), so a file really missing from a new build shows the usual message rather than looping. Where you were is kept (the address after "#" and the choices on the device). **Verified:** checks 165 + 219, lint; build; in Chromium as an iPhone 13 against the built site with a pretend rebuild (every file renamed and a new `build.json` swapped in while the page was open): opening a view after it reloads once and shows the new figures; coming back to the page after it reloads; with no rebuild, nothing reloads; a new build missing a file reloads once, then shows the usual message; no page errors. Nothing on screen changes, so not checked at other sizes. **Couldn't check:** a real iPhone Home Screen app. Straight to `main` at John's word.

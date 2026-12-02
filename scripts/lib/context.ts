@@ -73,3 +73,14 @@ export function yearHigh(days: [string, number | null][], today: string): { v: n
   const top = inYear.reduce((a, b) => (b[1] > a[1] ? b : a))
   return { v: top[1], date: top[0] }
 }
+
+/** A day's highest reading, or null when it's well above the day's hourly averages (with at least
+ *  12 of them): more than 200 mm, or a quarter of their range, above the highest. A real peak lifts
+ *  its hour's average too; a single faulty reading barely does. */
+export function plausibleHigh(x: number | null, h: (number | null)[] | undefined): number | null {
+  if (x === null) return null
+  const v = (h ?? []).filter((n): n is number => n !== null)
+  if (v.length < 12) return x
+  const hi = Math.max(...v), lo = Math.min(...v)
+  return x > hi + Math.max(200, (hi - lo) / 4) ? null : x
+}
