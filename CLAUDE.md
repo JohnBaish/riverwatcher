@@ -108,6 +108,11 @@ here for John's usage limit. **Next:** merge (the collector starts recording `x`
 minutes), check coverage, then mock up the "Last 12 months" line.
 **Merged** to `main` at John's word ("go ahead with this work"; fast-forward; checks 165 + 219, `tsc -b` and build clean
 first), so the collector records `x` from its next day file.
+**Then:** `fill-highs.ts` run here (seven runs of up to 25 minutes, data repo `b8c0501` to `6f29b4f`): the archive's 366
+dates, then every gauge's last four weeks. Asking the EA for readings `_sorted` gave HTTP 503 for about one gauge in five;
+unsorted works (`cleanReadings` sorts them), and failed gauges are now retried rather than skipped (`ba2640d`, on `main`).
+Coverage of the 365 days December 2nd 2025 to December 1st 2026: 1,445 gauges have 300 days or more, 562 have 200 to 299
+(days the archive has no daily highest for), 87 have 28 to 199, 789 only the last four weeks (no long record), 5 none.
 
 ### December 2nd 2026: the gauge panel on flood cards taps through everywhere (branch `flood-gauge-tap`, merged; Claude Code)
 
