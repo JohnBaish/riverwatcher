@@ -21,7 +21,8 @@ const ctx: Ctx = { made: meta.made, date: meta.date }
 const TOP = 3
 /** Which list a gauge was chosen from: a gauge can be in more than one, and its details open
  *  under the row that was tapped (John, November 3rd). */
-type ListId = 'high' | 'low' | 'all' | 'tenHigh' | 'tenLow' | 'none'
+/** 'flood': a gauge chosen from a flood card that this view doesn't list (shown below the cards). */
+type ListId = 'high' | 'low' | 'all' | 'tenHigh' | 'tenLow' | 'none' | 'flood'
 type Choice = { ref: string; list: ListId }
 const timeOf = (g: PageGauge) => (g.now ? readingTime(meta.made, g.now.age, meta.date) : '')
 
@@ -141,13 +142,13 @@ function Area({ kind, name, os, refs, floodOrder, parts }: { kind: AreaKind; nam
           const highest = real.high.slice(0, TEN), lowest = real.low.slice(0, TEN)
           const first = top.high[0] ?? top.low[0] ?? ranked[0]
           // Until one is tapped, the first of the most unusual is shown, under its own entry.
-          const choice: Choice | null = selected && gauges.some((g) => g.ref === selected.ref) ? selected
+          const choice: Choice | null = selected && (gauges.some((g) => g.ref === selected.ref) || (selected.list === 'flood' && all.some((g) => g.ref === selected.ref))) ? selected
             : first ? { ref: first.ref, list: top.high[0] ? 'high' : top.low[0] ? 'low' : 'none' } : null
-          const chosen = choice ? gauges.find((g) => g.ref === choice.ref) ?? null : null
+          const chosen = choice ? (choice.list === 'flood' ? all : gauges).find((g) => g.ref === choice.ref) ?? null : null
           const select = (c: Choice) => {
             setSelected(c)
             // The chosen entry to the top, its details just below it (John, November 3rd).
-            requestAnimationFrame(() => document.querySelector('[data-chosen]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+            requestAnimationFrame(() => document.querySelector(c.list === 'flood' ? '#detail' : '[data-chosen]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
           }
           const spark = (g: PageGauge) => points(g, 2, meta.made, hours)
           const detail = chosen ? <Detail key={`${chosen.ref}-${choice!.list}`} g={chosen} sub="" narrow={narrow} inline /> : null
@@ -155,13 +156,15 @@ function Area({ kind, name, os, refs, floodOrder, parts }: { kind: AreaKind; nam
           // details, so there they open just below the pair, with the gauge's name, line and
           // label back on, as they're away from the entry (John, November 3rd); on a phone, under
           // the entry. With nothing high or low, the first gauge's details stay below the cards.
-          const fullDetail = chosen ? <Detail key={`${chosen.ref}-full`} g={chosen} sub={subOf(chosen, kind) || capital(chosen.county ?? '')} narrow={narrow} /> : null
+          const fullDetail = chosen ? <Detail key={`${chosen.ref}-full`} g={chosen} sub={subOf(chosen, choice?.list === 'flood' ? 'region' : kind) || capital(chosen.county ?? '')} narrow={narrow} /> : null
           const endOnPhone = narrow && (choice?.list === 'high' || choice?.list === 'low')
-          const belowEnds = choice && !endOnPhone && (choice.list === 'high' || choice.list === 'low' || choice.list === 'none')
-          // The gauge named on each flood card: tapping its name shows it in a list here, opening
-          // that list if it's folded (John, December 2nd 2026).
+          const belowEnds = choice && !endOnPhone && (choice.list === 'high' || choice.list === 'low' || choice.list === 'none' || choice.list === 'flood')
+          // The gauge named on each flood card: tapping its panel shows it in a list here, opening
+          // that list if it's folded, or, when this view doesn't list it, below the "most unusual"
+          // cards (John, December 2nd and 3rd 2026).
           const listFor = (ref: string): ListId | null => (top.high.some((g) => g.ref === ref) ? 'high'
-            : !wide && gauges.some((g) => g.ref === ref) ? 'all' : wide && highest.some((g) => g.ref === ref) ? 'tenHigh' : null)
+            : !wide && gauges.some((g) => g.ref === ref) ? 'all' : wide && highest.some((g) => g.ref === ref) ? 'tenHigh'
+            : all.some((g) => g.ref === ref) ? 'flood' : null)
           const gaugeOf = floodGaugeLine(all, (ref) => {
             const list = listFor(ref)
             return list ? () => { document.querySelector(`details.all-gauges[data-list="${list}"]`)?.setAttribute('open', ''); select({ ref, list }) } : undefined

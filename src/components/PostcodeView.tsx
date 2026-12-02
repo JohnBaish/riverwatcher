@@ -1,7 +1,7 @@
 // The postcode view (SPEC §7; the agreed design, option B revised): flood warnings, the
 // summary river by river, the nearest gauges grouped by river, and the chosen one in detail.
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import meta from 'virtual:riverwatcher/meta'
 import { capital, clock, floodAbout, longDate, metres, milesBetween, milesText, placeLine, weekday } from '../lib/format.ts'
 import { useParts, type Loaded } from '../lib/load.ts'
@@ -74,9 +74,9 @@ export function Spark({ g, pts }: { g: PageGauge; pts: Point[] }) {
   return <svg className="spark" viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path d={`M${pts.map(([t, v]) => `${x(t).toFixed(1)},${y(v).toFixed(1)}`).join('L')}`} /></svg>
 }
 
-function Floods({ at, gauges, shown, onTap }: { at: [number, number]; gauges: PageGauge[] | null; shown: Set<string>; onTap: (ref: string) => void }) {
+function Floods({ at, gauges, shown, onTap, onOther }: { at: [number, number]; gauges: PageGauge[] | null; shown: Set<string>; onTap: (ref: string) => void; onOther: (ref: string) => void }) {
   return <FloodList floods={meta.floods.filter((f) => f.lat !== null && f.long !== null && milesBetween(at, [f.lat, f.long]) <= NEAR_MILES)}
-    gaugeOf={gauges ? floodGaugeLine(gauges, (ref) => (shown.has(ref) ? () => onTap(ref) : undefined)) : undefined} />
+    gaugeOf={gauges ? floodGaugeLine(gauges, (ref) => (shown.has(ref) ? () => onTap(ref) : () => onOther(ref))) : undefined} />
 }
 
 
@@ -94,9 +94,14 @@ function FloodCard({ f, line, gauge }: { f: Flood; line?: string | null; gauge?:
       {line && <p className="area-about area-also">{line}</p>}
       {gauge && (
         // A small panel striped in the gauge's own colour (John, December 2nd 2026, option C).
-        <div className="flood-gauge" data-j={gauge.kind}>
+        // Tapping anywhere on it shows the gauge (John, December 3rd 2026).
+        <div className={`flood-gauge${gauge.tap ? ' fg-tap' : ''}`} data-j={gauge.kind}
+          {...(gauge.tap ? {
+            role: 'button', tabIndex: 0, 'aria-label': `Show ${gauge.g.name}, ${gauge.label.toLowerCase()}`, onClick: gauge.tap,
+            onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gauge.tap!() } },
+          } : {})}>
           <div className="fg-kicker">A gauge in this area</div>
-          <span className="fg-name">{gauge.tap ? <button type="button" className="link-button" onClick={gauge.tap}>{gauge.g.name}</button> : gauge.g.name}</span> · {gauge.label}
+          <span className="fg-name">{gauge.g.name}</span> · {gauge.label}
         </div>
       )}
       <p>
@@ -319,6 +324,9 @@ export function PostcodeView({ code }: { code: string }) {
   const narrow = useIsNarrow(720)
   const loaded = useParts(['gauges', 'hours'])
   const [selected, setSelected] = useState<string | null>(null)
+  // A gauge chosen from a flood card that isn't among the nearest: shown on its own, below the
+  // flood warnings (John, December 3rd 2026).
+  const [floodPick, setFloodPick] = useState<string | null>(null)
   useEffect(() => { if (place) saveChoice({ kind: 'postcode', code }) }, [place, code])
   const at: [number, number] | null = place ? [place.latitude, place.longitude] : null
   const gauges = loaded.state === 'ready' ? loaded.value.gauges : null
@@ -349,18 +357,27 @@ export function PostcodeView({ code }: { code: string }) {
         <h2>{longDate(new Date(meta.made))}</h2>
         <CollectedLine />
       </div>
-      <Floods at={at} gauges={gauges} shown={new Set(groups.flatMap((gr) => gr.items.map((i) => i.g.ref)))} onTap={select} />
+      <Floods at={at} gauges={gauges} shown={new Set(groups.flatMap((gr) => gr.items.map((i) => i.g.ref)))} onTap={select}
+        onOther={(ref) => { setFloodPick(ref); requestAnimationFrame(() => document.querySelector('#flood-pick')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }} />
       <Waiting loaded={loaded}>
         {({ hours }) => {
+          const picked = floodPick ? gauges?.find((g) => g.ref === floodPick) ?? null : null
+          const pick = picked && (
+            <section className="source" id="flood-pick">
+              <Detail key={`${picked.ref}-flood`} g={picked} narrow={narrow}
+                sub={capital([picked.river, picked.place && placeLine(picked.place, false), picked.county?.replace(/ ceremonial county$/, '')].filter(Boolean).join(' · '))} />
+            </section>
+          )
           const flat = groups.flatMap((gr) => gr.items)
           if (!flat.length) {
-            return <div className="card roundup"><p>{summary(code, groups, ctx)}</p></div>
+            return <>{pick}<div className="card roundup"><p>{summary(code, groups, ctx)}</p></div></>
           }
           const nearest = flat.reduce((a, b) => (b.miles < a.miles ? b : a))
           const chosen = flat.find((i) => i.g.ref === selected) ?? nearest
           const spark = (g: PageGauge) => points(g, 2, meta.made, hours)
           return (
             <>
+              {pick}
               <section className="source">
                 <div className="section-head"><h3>Summary</h3></div>
                 <div className="card roundup"><p>{summary(code, groups, ctx)}</p></div>

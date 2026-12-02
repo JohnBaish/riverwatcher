@@ -94,6 +94,18 @@ Scope (decided by John):
 
 ## Log
 
+### December 2nd 2026: the gauge panel on flood cards taps through everywhere (branch `flood-gauge-tap`, not merged; Claude Code)
+
+**John:** the panel seemed to have lost its tap; tapping anywhere on it should show the gauge. **Found:** only the name
+tapped, and only when the gauge was in a list on that view: this morning 6 of 34 panels in England, 4 of 12 in North
+West England, none at LA22. **What:** the whole panel is a button (`.fg-tap`; Enter and space too; the name underlined in
+the link colour; a faint change on hover). A gauge the view doesn't list now still opens: in an area view, below the
+"most unusual" cards (`ListId` 'flood', chosen from all gauges, its county on the line); in a postcode view, on its own
+below the flood warnings (`floodPick`, `#flood-pick`). `.link-button` removed. **Verified:** checks 162 + 219, `tsc -b`,
+lint, build; England, North West England, Cumbria, Central Southern England, CA12 and LA22 at 1200px and 390px with touch,
+light and dark: every panel tappable, the first three in each view tapped near their right edge and each opened its gauge,
+no errors, no sideways scrolling (`design/previews/flood-gauge-tap/`).
+
 ### December 2nd 2026: one gauge named on each flood card (branch `flood-gauge`, merged; Claude Code)
 
 **John:** option A (the gauge inside the flood area highest for the time of year), left off when none is high, the line

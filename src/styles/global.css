@@ -453,9 +453,6 @@ details.county-fold > .flood-fold-list { display: grid; gap: var(--space-3); mar
   :root[data-theme="dark"] :is(.b-row, .end-item):not([aria-pressed="true"]):has(.jchip.very-high) { box-shadow: inset 7px 0 0 var(--e-vhigh); }
 }
 
-/* The gauge named on a flood card (John, December 2nd 2026): its name taps through like a link. */
-.link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.alert.sev-1 .link-button { color: inherit; }
 /* Option C (John, December 2nd 2026): a small panel at the foot of the card, striped in the gauge's colour. */
 .flood-gauge { margin: 12px 0 10px; padding: 10px 12px; border-radius: 12px; border-left: 6px solid var(--fg-stripe, var(--j-high)); background: rgba(255, 255, 255, 0.7); }
 .flood-gauge[data-j="very-high"] { --fg-stripe: var(--j-vhigh); }
@@ -465,3 +462,9 @@ details.county-fold > .flood-fold-list { display: grid; gap: var(--space-3); mar
 .alert.sev-1 .flood-gauge { background: rgba(0, 0, 0, 0.2); }
 .alert.sev-1 .fg-kicker, .alert.sev-1 .fg-name { color: inherit; }
 @media screen { :root[data-theme="dark"] .flood-gauge { background: color-mix(in srgb, var(--fg-stripe) 22%, transparent); } }
+/* Tapping anywhere on the panel shows the gauge (John, December 3rd 2026). */
+.flood-gauge.fg-tap { cursor: pointer; }
+.flood-gauge.fg-tap .fg-name { text-decoration: underline; text-underline-offset: 3px; color: var(--color-accent); }
+.alert.sev-1 .flood-gauge.fg-tap .fg-name { color: inherit; }
+@media (hover: hover) { .flood-gauge.fg-tap:hover { filter: brightness(0.97); } :root[data-theme="dark"] .flood-gauge.fg-tap:hover { filter: brightness(1.15); } }
+.flood-gauge.fg-tap:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
