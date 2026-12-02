@@ -6,7 +6,8 @@
 // 1. From the Hydrology archive, one request per date: every gauge's daily highest (gauges with a
 //    long record only; the archive runs about three weeks behind, and its days run 9am to 9am).
 // 2. From the live feed, one request per gauge for its last four weeks of readings: each UTC day's
-//    highest, after leaving out single faulty drops (`cleanReadings`). These replace the archive's
+//    highest, after leaving out single faulty drops (`cleanReadings`, which also sorts them: asking the
+//    EA for them sorted failed with HTTP 503 for about one gauge in five). These replace the archive's
 //    for the same days, as the collector's own days are UTC days of readings too.
 // Carries on where it stopped (data/days/highs.json); stops itself after RW_MINUTES (default 25).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -94,7 +95,7 @@ if (!out() && !progress.done) {
     while (next < todo.length && !out()) {
       const g = todo[next++]
       try {
-        const body = await getJson<{ items: { dateTime: string; value: unknown }[] }>(`${FM}/id/measures/${g.measure}/readings?since=${progress.liveSince}&_sorted&_limit=10000`)
+        const body = await getJson<{ items: { dateTime: string; value: unknown }[] }>(`${FM}/id/measures/${g.measure}/readings?since=${progress.liveSince}&_limit=10000`)
         const readings = cleanReadings((body?.items ?? []).filter((r) => typeof r.value === 'number').map((r) => [r.dateTime, r.value as number] as [string, number]))
         for (const date of new Set(readings.map(([t]) => new Date(t).toISOString().slice(0, 10)))) {
           const x = highestOfReadings(readings, date)
@@ -103,8 +104,8 @@ if (!out() && !progress.done) {
           m.set(g.ref, mm(x))
           perDay.set(date, m)
         }
-      } catch { progress.liveFailed++ }
-      batch.push(g.ref)
+        batch.push(g.ref)
+      } catch { progress.liveFailed++ } // not marked done: tried again on the next run
       if (batch.length >= 100) { flush(); console.log(`Live: ${progress.liveDone.length} of ${gauges.length} (${progress.liveFailed} failed), ${((Date.now() - started) / 60000).toFixed(0)} minutes`) }
       await sleep(300)
     }
