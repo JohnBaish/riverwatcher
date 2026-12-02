@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### December 2nd 2026: each day's highest reading, begun (branch `day-highs`, not merged; Claude Code)
+### December 2nd 2026: each day's highest reading, begun (branch `day-highs`, merged; Claude Code)
 
 **John:** start building the history for "Last 12 months" (option C). **What so far:** `highestOfReadings` in
 `scripts/lib/days.ts`; the collector and `repair-days.ts` write each day's highest reading as `x` (mm) beside `u` and `h`;
@@ -102,6 +102,8 @@ Scope (decided by John):
 four weeks of live readings, one request per gauge (resumable, `data/days/highs.json`). Checks 165 + 219, types. Paused
 here for John's usage limit. **Next:** merge (the collector starts recording `x`), run `fill-highs.ts` (several runs of 25
 minutes), check coverage, then mock up the "Last 12 months" line.
+**Merged** to `main` at John's word ("go ahead with this work"; fast-forward; checks 165 + 219, `tsc -b` and build clean
+first), so the collector records `x` from its next day file.
 
 ### December 2nd 2026: the gauge panel on flood cards taps through everywhere (branch `flood-gauge-tap`, merged; Claude Code)
 
