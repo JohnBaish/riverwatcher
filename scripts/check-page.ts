@@ -20,7 +20,7 @@ import { floodsOldText, staleText, updatedText } from '../src/lib/freshness.ts'
 import { cleanDay, deltas, historyFits, liveBand, ukDate, yearBefore } from './lib/pageData.ts'
 import type { History } from './lib/history.ts'
 import { andList } from '../src/lib/words.ts'
-import { anyTime, howOften, repeatsSince, weekDate } from './lib/context.ts'
+import { anyTime, howOften, repeatsSince, weekDate, yearHigh } from './lib/context.ts'
 
 let passed = 0
 const failures: string[] = []
@@ -89,7 +89,7 @@ const c: Ctx = { made: '2026-10-31T10:04:00Z', date: '2026-10-31' }
 const base: PageGauge = {
   ref: 'X', name: 'Weston', river: 'River Test', lat: 51, long: -1, held: null, lake: false, toSeaKm: 50, joins: null, county: null, region: null, place: null, quiet: false,
   now: { v: 1210, age: 20, mean: 1200, ch: -50 }, j: { basis: 'history', word: 'normal', percent: 55.2 }, fromYear: 2002,
-  since: null, heldSince: null, yearAgo: { v: 840, word: 'normal' }, record: { v: 5350, date: '2015-12-05' }, anyTime: null, often: null, gaps: [], typical: null, span: [800, 2000],
+  since: null, heldSince: null, yearAgo: { v: 840, word: 'normal' }, record: { v: 5350, date: '2015-12-05' }, anyTime: null, often: null, yearHigh: null, gaps: [], typical: null, span: [800, 2000],
 }
 const g = (o: Partial<PageGauge>): PageGauge => ({ ...base, ...o })
 eq('chip: normal', chip(base, c), { text: 'Normal for late October', kind: 'normal' })
@@ -143,6 +143,18 @@ eq('any time of year: now, since records began', row({ anyTime: { peak: '2026-10
 eq('any time of year: not when silent', row({ anyTime: { peak: '2026-10-23', ongoing: false, since: '2025-01-09' }, now: { v: 1210, age: 600, mean: 1200, ch: null } }, 'Any time of year'), null)
 eq('how often: several years', row({ often: { reached: 14, years: 32, weeks: 4 } }, 'How often'), 'It has reached this level in only 14 of the last 32 years. In those years, it was this high at some point in about four weeks of the year.')
 eq('how often: one year, one week', row({ often: { reached: 1, years: 9, weeks: 1 } }, 'How often'), 'It has reached this level in only one of the last nine years. In that year, it was this high at some point in about one week of the year.')
+eq('last 12 months: this year', row({ yearHigh: { v: 1420, date: '2026-03-25' } }, 'Last 12 months'), 'Highest 1.42 m, on March 25th, 21 cm higher than now.')
+eq('last 12 months: last year, metres', row({ yearHigh: { v: 2650, date: '2025-12-04' } }, 'Last 12 months'), 'Highest 2.65 m, on December 4th 2025, 1.44 m higher than now.')
+eq('last 12 months: now', row({ yearHigh: { v: 1214, date: '2026-10-30' } }, 'Last 12 months'), 'Now at its highest in the last 12 months.')
+eq('last 12 months: not when silent', row({ yearHigh: { v: 1420, date: '2026-03-25' }, now: { v: 1210, age: 600, mean: 1200, ch: null } }, 'Last 12 months'), null)
+eq('last 12 months: before the record row', comparisons(g({ yearHigh: { v: 1420, date: '2026-03-25' } }), c).map(([k]) => k).slice(-2), ['Last 12 months', 'Highest on record'])
+{
+  const days: [string, number | null][] = []
+  for (let k = 365; k >= 1; k--) days.push([new Date(Date.parse('2026-12-02') - k * 864e5).toISOString().slice(0, 10), k === 200 ? 900 : 500])
+  eq('year high: the top day', yearHigh(days, '2026-12-02'), { v: 900, date: days[165][0] })
+  eq('year high: too few days', yearHigh(days.map(([d, v], i) => [d, i < 40 ? null : v] as [string, number | null]), '2026-12-02'), null)
+  eq('year high: older days ignored', yearHigh([['2025-06-01', 5000], ...days], '2026-12-02')?.v, 900)
+}
 eq('how often: never', row({ often: { reached: 0, years: 12, weeks: 0 } }, 'How often'), 'It hasn’t reached this level in any of the last 12 full years.')
 eq('record: centimetres below', row({ now: { v: 6850, age: 20, mean: 6800, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024, 69 cm higher than now.')
 eq('record: at or above it, no distance', row({ now: { v: 7545, age: 20, mean: 7500, ch: 0 }, record: { v: 7540, date: '2024-01-07' } }, 'Highest on record'), '7.54 m, on January 7th 2024.')

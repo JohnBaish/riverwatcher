@@ -10,7 +10,7 @@ import type { Flood, LatestLine } from './collect.ts'
 import { COMBINATIONS, combinationRefs, partCounties } from './combinations.ts'
 import { LEFT_OUT, type HeldReason } from './gauges.ts'
 import { behaveLikeRivers } from './heldCheck.ts'
-import { anyTime, howOften, repeatsSince } from './context.ts'
+import { anyTime, howOften, repeatsSince, yearHigh } from './context.ts'
 import { withoutSpikes } from './days.ts'
 import { dayOfYear, judge, levelsFor, metresOf, percentBelow, sinceYear, TABLE_STEP_DAYS, wordFor, type History, type Word } from './history.ts'
 import type { PageDaily, PageGauge, PageHours, PageJudgement, PageMeta } from '../../src/lib/pageTypes.ts'
@@ -21,7 +21,7 @@ type GaugeLine = {
   ref: string; name: string; river: string | null; lat: number; long: number; typical: [number, number] | null
   held: HeldReason | null; lake: boolean; toSeaKm: number | null; joins: { river: string; toSeaKm: number } | null; county: string | null; region: string | null
 }
-type DayFile = { date: string; gauges: Record<string, { u?: number | null; h?: (number | null)[] }> }
+type DayFile = { date: string; gauges: Record<string, { u?: number | null; x?: number | null; h?: (number | null)[] }> }
 
 /** The UK date of a moment (YYYY-MM-DD). */
 export const ukDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date(iso))
@@ -90,6 +90,7 @@ export function pageGauge(g: GaugeLine, line: LatestLine | null, h: History | nu
     j, fromYear: h?.fromYear ?? null, since, heldSince, yearAgo,
     record: h ? { v: h.record.high.value, date: h.record.high.date } : null,
     anyTime: null,
+    yearHigh: null,
     // At a held gauge only high levels are spoken of (SPEC §4.6).
     often: level !== null && (!held || (j.basis === 'held' && j.word)) ? howOften(h, level) : null,
     gaps: h?.gaps ?? [],
@@ -279,6 +280,8 @@ export function pageData(dir = dataDir()): PageData {
     if (th.length >= 6) { const u = fits(pg.ref, Math.round((Math.max(...th) + Math.min(...th)) / 2)); if (u !== null && todayFile) v.push([todayFile.date, u]) }
     const a = anyTime(v, histories.get(pg.ref) ?? null, pg.now ? (pg.now.mean ?? pg.now.v) : null)
     pg.anyTime = repeatsSince(a, pg.since) ? null : a
+    // "Last 12 months": each day's highest reading (x).
+    pg.yearHigh = yearHigh(yearFiles.map((f) => [f.date, fits(pg.ref, f.gauges[pg.ref]?.x)]), date)
   }
 
   const daily: PageDaily['g'] = {}

@@ -191,6 +191,15 @@ export function comparisons(g: PageGauge, c: Ctx): [string, string][] {
   if (j.basis === 'typical' && g.typical) out.push(['Normal range', `The Environment Agency gives ${metres(g.typical[0])} to ${metres(g.typical[1])} as this gauge's normal range, all year round. It has no long record to compare with past years.`])
   if (j.basis === 'none') out.push(['No long record', "This gauge has no long record, and the Environment Agency gives no normal range for it, so its level can't be compared with past years."])
   if (g.yearAgo) out.push(['A year ago', g.yearAgo.word ? `${metres(g.yearAgo.v)}, ${g.yearAgo.word} for the time of year.` : `${metres(g.yearAgo.v)}.`])
+  if (g.yearHigh && !isSilent(g)) {
+    // "Last 12 months" (John, December 2nd 2026): from each day's highest reading.
+    const y = g.yearHigh
+    const gap = Math.round((y.v - g.now!.v) / 10)
+    const on = y.date.slice(0, 4) === c.date.slice(0, 4) ? dayMonth(y.date) : dateYear(y.date)
+    out.push(['Last 12 months', gap < 1
+      ? 'Now at its highest in the last 12 months.'
+      : `Highest ${metres(y.v)}, on ${on}, ${gap >= 100 ? metres(gap * 10) : `${gap} cm`} higher than now.`])
+  }
   if (g.record) {
     // How far below the record the latest reading is (John, December 1st 2026), worked out from
     // the reading shown, not a daily level.

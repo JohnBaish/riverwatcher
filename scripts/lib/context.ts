@@ -61,3 +61,15 @@ export function howOften(h: History | null, mm: number): HowOften | null {
  *  nothing: true when the years agree, or both say since records began (`since.year` 0). */
 export const repeatsSince = (a: AnyTime | null, since: { year: number } | null): boolean =>
   !!(a?.ongoing && since && (a.since ? Number(a.since.slice(0, 4)) === since.year : since.year === 0))
+
+/** "Last 12 months" (John, December 2nd 2026, option C): the highest reading of the last 365 days,
+ *  from each day file's highest reading (`x`, mm). Only when at least YEAR_MIN_DAYS of those days
+ *  have one, so a gap can't hide the real peak. `days` is [date, mm or null]. */
+export const YEAR_MIN_DAYS = 330
+export function yearHigh(days: [string, number | null][], today: string): { v: number; date: string } | null {
+  const from = new Date(Date.parse(today) - 365 * 864e5).toISOString().slice(0, 10)
+  const inYear = days.filter((d): d is [string, number] => d[0] >= from && d[0] < today && d[1] !== null)
+  if (inYear.length < YEAR_MIN_DAYS) return null
+  const top = inYear.reduce((a, b) => (b[1] > a[1] ? b : a))
+  return { v: top[1], date: top[0] }
+}

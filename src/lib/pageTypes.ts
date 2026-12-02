@@ -80,6 +80,9 @@ export type PageGauge = {
   /** "How often": in how many of the full years on record it reached today's level, and in
    *  about how many weeks of those years. Null unless that's fewer than half the years. */
   often: { reached: number; years: number; weeks: number } | null
+  /** "Last 12 months": the highest reading of the last 365 days (mm) and its date. Null unless
+   *  at least 330 of those days have a highest reading (scripts/lib/context.ts). */
+  yearHigh: { v: number; date: string } | null
   gaps: { from: string; to: string | null }[]
   typical: [number, number] | null
   /** The chart's height covers at least this: the lowest 10% and highest 90% levels at any
