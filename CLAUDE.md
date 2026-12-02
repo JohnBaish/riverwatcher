@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### December 2nd 2026: "Last 12 months" in each gauge's details (branch `year-high`, not merged; Claude Code)
+### December 2nd 2026: "Last 12 months" in each gauge's details (branch `year-high`, merged; Claude Code)
 
 **John:** go ahead with the line. **What:** a row before "Highest on record": "Highest 6.93 m, on December 18th 2025,
 21 cm higher than now." (the year left out for this year's dates; "Now at its highest in the last 12 months." when the
@@ -108,6 +108,7 @@ when more than 20 cm (or a quarter of the day's range) above the day's hourly av
 year's highest is above the gauge's record (a new record can't be told from a fault). 1,900 gauges get the line. The
 distance figures ("21 cm") no longer break across lines. **Verified:** checks 165 + 230, `tsc -b`, lint, build; RG4 and
 LA2 at 1200px and 390px with touch, light and dark: no errors, no sideways scroll (`design/previews/year-high/`).
+**Merged** to `main` at John's word ("This looks really good … Please merge"; fast-forward; checks 165 + 230, `tsc -b` and build clean first).
 
 ### December 2nd 2026: a page left open picks up a new build by itself (straight to `main`; Claude Code)
 
