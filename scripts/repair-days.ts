@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { FM, getText, parseCsv, sleep } from './lib/ea.ts'
-import { cleanReadings, hourlyAverages, usualOfReadings } from './lib/days.ts'
+import { cleanReadings, highestOfReadings, hourlyAverages, usualOfReadings } from './lib/days.ts'
 import { fetchDayRows, mm, readingsByMeasure } from './lib/collect.ts'
 
 const [dataDir, ...dates] = process.argv.slice(2)
@@ -16,7 +16,7 @@ if (!dataDir || !dates.length) throw new Error('Usage: node scripts/repair-days.
 const PAGE_ROWS = 10_000
 const { gauges } = JSON.parse(readFileSync(join(dataDir, 'gauges.json'), 'utf8')) as { gauges: { ref: string; measure: string }[] }
 const byMeasure = new Map(gauges.map((g) => [g.measure, g.ref]))
-type DayFile = { date: string; made: string; from: string[]; gauges: Record<string, { u?: number; h?: (number | null)[] }> }
+type DayFile = { date: string; made: string; from: string[]; gauges: Record<string, { u?: number; x?: number; h?: (number | null)[] }> }
 
 for (const date of dates) {
   const file = join(dataDir, 'days', `${date}.json`)
@@ -30,8 +30,8 @@ for (const date of dates) {
     const readings = cleanReadings(raw)
     const h = hourlyAverages(readings).get(date)
     if (!h) continue
-    const u = usualOfReadings(readings, date)
-    day.gauges[byMeasure.get(measure)!] = { ...(u !== null ? { u: mm(u) } : {}), h: h.map((x) => (x === null ? null : mm(x))) }
+    const u = usualOfReadings(readings, date), x = highestOfReadings(readings, date)
+    day.gauges[byMeasure.get(measure)!] = { ...(u !== null ? { u: mm(u) } : {}), ...(x !== null ? { x: mm(x) } : {}), h: h.map((v) => (v === null ? null : mm(v))) }
   }
   const after = Object.keys(day.gauges).length
   if (after <= before) { console.log(`${date}: ${pages} pages, ${after} gauges, no more than the ${before} already there; left as it was.`); continue }

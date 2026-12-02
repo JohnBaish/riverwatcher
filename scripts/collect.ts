@@ -18,7 +18,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { FM, getJson, getText, lastPart, parseCsv, sleep } from './lib/ea.ts'
-import { cleanReadings, hourlyAverages, usualOfReadings } from './lib/days.ts'
+import { cleanReadings, highestOfReadings, hourlyAverages, usualOfReadings } from './lib/days.ts'
 import { addSamples, dayFileVerdict, expectedGauges, fetchDayRows, flatOrStuck, floodsInForce, isSilent, latestLine, mm, todayHours, readingsByMeasure, type Flood, type LatestLine, type State, floodsOrLast } from './lib/collect.ts'
 
 const dataDir = process.argv[2] ?? '../riverwatcher-data/data'
@@ -119,7 +119,7 @@ writeFileSync(join(dataDir, 'today.json'), `{"note":"Today's hours so far (UTC):
 const daysDir = join(dataDir, 'days')
 mkdirSync(daysDir, { recursive: true })
 const yesterday = ymd(now.getTime() - 86400e3)
-type DayFile = { date: string; made: string; from: string[]; incomplete?: { gauges: number; expected: number }; gauges: Record<string, { u?: number; h?: (number | null)[] }> }
+type DayFile = { date: string; made: string; from: string[]; incomplete?: { gauges: number; expected: number }; gauges: Record<string, { u?: number; x?: number; h?: (number | null)[] }> }
 const yFile = join(daysDir, `${yesterday}.json`)
 const yDay = readJson<DayFile | null>(yFile, null)
 if (!yDay?.from.includes('collector')) {
@@ -142,7 +142,9 @@ if (!yDay?.from.includes('collector')) {
       const h = hourlyAverages(readings).get(yesterday)
       if (!h) continue
       const u = usualOfReadings(readings, yesterday)
-      day.gauges[ref] = { ...(u !== null ? { u: mm(u) } : {}), h: h.map((x) => (x === null ? null : mm(x))) }
+      // The day's highest reading too (`x`, mm), for "Last 12 months" (John, December 2nd 2026).
+      const x = highestOfReadings(readings, yesterday)
+      day.gauges[ref] = { ...(u !== null ? { u: mm(u) } : {}), ...(x !== null ? { x: mm(x) } : {}), h: h.map((v) => (v === null ? null : mm(v))) }
     }
     // Checked against what's expected before it's saved (`dayFileVerdict`).
     const got = Object.keys(day.gauges).length

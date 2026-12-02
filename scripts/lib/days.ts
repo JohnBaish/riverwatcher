@@ -27,6 +27,14 @@ export function usualOfReadings(readings: [string, number][], date: string): num
   return (Math.max(...v) + Math.min(...v)) / 2
 }
 
+/** A UTC day's highest reading (John, December 2nd 2026: for "Last 12 months", which compares
+ *  the latest reading with the highest of the past year, so it needs readings, not each day's
+ *  middle). Null with fewer than MIN_DAY_READINGS readings that day. */
+export function highestOfReadings(readings: [string, number][], date: string): number | null {
+  const v = readings.filter(([t]) => new Date(t).toISOString().slice(0, 10) === date).map(([, x]) => x)
+  return v.length < MIN_DAY_READINGS ? null : Math.max(...v)
+}
+
 /** Each UTC day's highest and lowest from the archive's 15-minute readings (CSV rows with
  *  dateTime, value and quality), for days with at least MIN_DAY_READINGS good readings.
  *  Readings marked Suspect or Missing are left out, as for the daily figures. */

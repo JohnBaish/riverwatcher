@@ -16,7 +16,7 @@ import {
   type Day, type History,
 } from './lib/history.ts'
 import { englishName, normRiver } from './lib/rivers.ts'
-import { cleanReadings, daysFromReadings, hourlyAverages, spikes, usualOfReadings } from './lib/days.ts'
+import { cleanReadings, daysFromReadings, highestOfReadings, hourlyAverages, spikes, usualOfReadings } from './lib/days.ts'
 import { cellsInside, placeFromGrid } from './lib/floodPlaces.ts'
 import { dayFileVerdict, expectedGauges, fetchDayRows, todayHours, addSamples, flatOrStuck, floodsInForce, floodsOrLast, isSilent, latestLine, readingsByMeasure } from './lib/collect.ts'
 
@@ -250,6 +250,13 @@ eq('the last 24 hours\' average', average24([['2026-10-29T10:00:00Z', 9], ['2026
     eq('outline: 600 m in, more than 5 hectares deep: it stretches in, and the combined area takes it', [wide.m, wide.a, wide.c], ['Surrey', ['Hampshire'], ['CSE']])
     eq('outline: most of it inside a combined area takes it', placeFromGrid(block(-2, 20, 2), 100, (i) => at(i)).c, ['CSE'])
     eq('outline: the grid cells inside a square 1 km across', cellsInside([[[0, 0], [1000, 0], [1000, 1000], [0, 1000], [0, 0]]], 100).length, 100)
+  }
+  // Each day's highest reading (John, December 2nd 2026).
+  {
+    const r: [string, number][] = Array.from({ length: 96 }, (_, i) => [new Date(Date.UTC(2026, 10, 30, 0, i * 15)).toISOString(), 1 + (i === 40 ? 0.5 : 0)])
+    eq('highest: the day\'s highest reading', highestOfReadings(r, '2026-11-30'), 1.5)
+    eq('highest: another day, none', highestOfReadings(r, '2026-12-01'), null)
+    eq('highest: too few readings, none', highestOfReadings(r.slice(0, 10), '2026-11-30'), null)
   }
   // The count check (John, December 1st 2026), with November's real figures.
   const week = [2848, 2847, 2853, 2884, 2871, 2878, 2874]
