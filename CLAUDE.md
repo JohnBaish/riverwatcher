@@ -94,7 +94,7 @@ Scope (decided by John):
 
 ## Log
 
-### December 2nd 2026: the gauge panel on flood cards taps through everywhere (branch `flood-gauge-tap`, not merged; Claude Code)
+### December 2nd 2026: the gauge panel on flood cards taps through everywhere (branch `flood-gauge-tap`, merged; Claude Code)
 
 **John:** the panel seemed to have lost its tap; tapping anywhere on it should show the gauge. **Found:** only the name
 tapped, and only when the gauge was in a list on that view: this morning 6 of 34 panels in England, 4 of 12 in North
@@ -105,6 +105,7 @@ below the flood warnings (`floodPick`, `#flood-pick`). `.link-button` removed. *
 lint, build; England, North West England, Cumbria, Central Southern England, CA12 and LA22 at 1200px and 390px with touch,
 light and dark: every panel tappable, the first three in each view tapped near their right edge and each opened its gauge,
 no errors, no sideways scrolling (`design/previews/flood-gauge-tap/`).
+**Merged** to `main` at John's word (fast-forward; checks 162 + 219, `tsc -b` and build clean first).
 
 ### December 2nd 2026: one gauge named on each flood card (branch `flood-gauge`, merged; Claude Code)
 
