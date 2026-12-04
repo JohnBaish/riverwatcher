@@ -94,6 +94,16 @@ Scope (decided by John):
 
 ## Log
 
+### December 4th 2026: the monthly update works out new gauges' councils itself (data repo, straight to `main` at John's word; Claude Code)
+
+**John:** yes to a safety measure. **What:** the data repo's Monthly workflow now also downloads OS Open Names and, straight
+after rebuilding the gauge list, runs `build-councils.ts`, `build-constituencies.ts` and `build-places.ts`, so gauges added
+each month get their council, constituency and "Near …" place before anything else (the steps that fixed this morning's
+Berkshire line, run here then with the same downloads and paths). About 840 MB more downloaded each month. Copy in
+`design/workflows/monthly.yml`. **Verified:** the workflow parses; the three commands are the ones run here this morning.
+**Couldn't check:** a real monthly run (next on January 3rd); the build's warning and `npm run check` still flag any gauge left
+without a council.
+
 ### December 4th 2026: Berkshire wrongly shown as only partly in "Berks, N Hants, S Oxon" (straight to `main` at John's word; Claude Code)
 
 **John** asked about "Only Bracknell Forest, Reading, Slough, West Berkshire, Windsor and Maidenhead, and Wokingham are in
@@ -104,8 +114,7 @@ from combined areas. **What:** `npm run councils`, `constituencies` and `places`
 (Boundary-Line, Open Names; not kept): only the 36 added (and 17 removed gauges dropped); two existing "Near …" lines
 changed (Hill End Lane's distance; Castle Irwell Inlet now near Salford). Data repo committed. Safety net: `partCounties`
 no longer counts a gauge with no council or constituency yet as outside; each build warns of such gauges; `npm run check`
-fails if any gauge lacks either, and checks Berkshire is whole and Bucklebury in the area. **To remember:** after each
-monthly run, run the three lookups again (the check says when). **Verified:** checks 165 + 234, `tsc -b`, lint, build;
+fails if any gauge lacks either, and checks Berkshire is whole and Bucklebury in the area. **To remember:** the monthly run now does the three lookups itself (entry above). **Verified:** checks 165 + 234, `tsc -b`, lint, build;
 the combined area at 1200px and 390px with touch, light and dark: "in Berkshire", no "Only…" line, 80 gauges, no errors,
 no sideways scroll (`design/previews/combination-parts/`).
 
