@@ -111,7 +111,11 @@ export function partCounties(
   const out: Record<string, string> = {}
   const counties = [...new Set(gauges.filter((g) => inIt.has(g.ref) && g.county).map((g) => g.county!))]
   for (const county of counties) {
-    if (gauges.every((g) => g.county !== county || inIt.has(g.ref))) continue
+    // A gauge whose council or constituency hasn't been worked out yet (added to the list since
+    // `npm run councils` last ran) isn't counted as outside: Bucklebury, new on December 4th 2026,
+    // made the whole of Berkshire read as only partly in "Berks, N Hants, S Oxon".
+    const known = (r: string) => r in councils && (!c.constituencies?.length || !constituencies || r in constituencies)
+    if (gauges.every((g) => g.county !== county || inIt.has(g.ref) || !known(g.ref))) continue
     const cs = (c.councils ?? []).filter((x) => countyOf((r) => councils[r], x) === county).map((x) => x.replace(/^City of /, ''))
     const pcs = (c.constituencies ?? []).filter((x) => constituencies && countyOf((r) => constituencies[r], x) === county)
     const parts = [...cs, ...(pcs.length ? [`the ${listOf(pcs)} constituenc${pcs.length > 1 ? 'ies' : 'y'}`] : [])]

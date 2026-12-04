@@ -170,6 +170,10 @@ export function pageData(dir = dataDir()): PageData {
   // area no gauge is in stops the build (a typo, or a data file is old).
   const councils = existsSync(join(dir, 'gauge-councils.json')) ? read<{ gauges: Record<string, string> }>('gauge-councils.json').gauges : null
   const constituencies = existsSync(join(dir, 'gauge-constituencies.json')) ? read<{ gauges: Record<string, string> }>('gauge-constituencies.json').gauges : null
+  // New gauges need their council and constituency worked out (npm run councils, npm run
+  // constituencies), or they're left out of combined areas: say so in the build's log.
+  const unplaced = councils ? gauges.filter((g) => !(g.ref in councils) || (constituencies && !(g.ref in constituencies))).map((g) => g.name) : []
+  if (unplaced.length) console.warn(`::warning::${unplaced.length} gauges have no council or constituency yet (run npm run councils and npm run constituencies): ${unplaced.slice(0, 10).join(', ')}${unplaced.length > 10 ? ', …' : ''}`)
   const combinations = councils ? COMBINATIONS.map((c) => {
     const refs = combinationRefs(c, gauges, councils, constituencies)
     const inIt = new Set(refs)

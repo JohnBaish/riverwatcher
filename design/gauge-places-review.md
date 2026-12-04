@@ -1,6 +1,6 @@
 # Gauge place lines, for review
 
-Made 2026-11-03 by `npm run places` (scripts/build-places.ts), from OS Open Names. 2888 gauges: 1242 get a line, 1646 don't (named after a town or village, or the place would repeat a word of their name).
+Made 2026-12-04 by `npm run places` (scripts/build-places.ts), from OS Open Names. 2907 gauges: 1253 get a line, 1654 don't (named after a town or village, or the place would repeat a word of their name).
 
 Rule (John, November 3rd 2026): a town or city within 3 miles; else a village within 2 miles; else a suburb or hamlet within 2 miles; further than that, the nearest town or village with its distance and direction. Distances are to the place’s point in Open Names.
 
@@ -40,24 +40,24 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 2.23 Oakbrook Close (Greater London): Near Grove Park, 0.3 miles (suburban area)
 2.24 Weigall Road (Greater London): Near Blackheath Park, 0.5 miles (suburban area)
 2.25 Manor House Gardens (Greater London): Near Lee, 0.3 miles (suburban area)
-2.26 Dunnabridge (Devon): Near Hexworthy, 1.2 miles (hamlet)
-2.27 Leehamford (Devon): Near Barton Town, 0.4 miles (hamlet)
-2.28 Powys Lane (Greater London): Near Bowes Park, 0.5 miles (suburban area)
-2.29 Walthamstow, Low Hall (Greater London): Near Leyton Marshes, 0.4 miles (suburban area)
-2.30 Horseshoe Corner Tidal Sluice (Greater London): Near Barking Riverside, 0.7 miles (suburban area)
-2.31 Beam Auto Sluice (Greater London): Near Dagenham, 0.8 miles (other settlement)
-2.32 Gaynes Park (Greater London): Near Upminster, 0.6 miles (other settlement)
-2.33 Havering Tidal Sluice (Greater London): Near Rainham, 1.2 miles (other settlement)
-2.34 Torside Reservoir (Derbyshire): Near Crowden, 1.2 miles (hamlet)
-2.35 Cringle Brook Debris Screen (Greater Manchester): Near Fallowfield, 0.6 miles (suburban area)
-2.36 Winster Drive (Merseyside): Near Woodlands, 0.1 miles (suburban area)
-2.37 Brown Howe (Cumbria): Near High Nibthwaite, 0.7 miles (hamlet)
-2.38 Galesyke (Cumbria): Near Nether Wasdale, 0.4 miles (other settlement)
-2.39 Thirlmere Reservoir (Spillway level = 16.55m) (Cumbria): Near Legburthwaite, 0.5 miles (hamlet)
-2.40 Thirlmere (Cumbria): Near Legburthwaite, 0.5 miles (hamlet)
-2.41 Crummock Water (Cumbria): Near Loweswater, 0.7 miles (other settlement)
-2.42 Scalehill Upper Lorton Valley (Cumbria): Near Loweswater, 0.6 miles (other settlement)
-2.43 Grass Dyke (Cumbria): Near Easton, 0.5 miles (hamlet)
+2.26 Leehamford (Devon): Near Barton Town, 0.4 miles (hamlet)
+2.27 Powys Lane (Greater London): Near Bowes Park, 0.5 miles (suburban area)
+2.28 Walthamstow, Low Hall (Greater London): Near Leyton Marshes, 0.4 miles (suburban area)
+2.29 Horseshoe Corner Tidal Sluice (Greater London): Near Barking Riverside, 0.7 miles (suburban area)
+2.30 Beam Auto Sluice (Greater London): Near Dagenham, 0.8 miles (other settlement)
+2.31 Gaynes Park (Greater London): Near Upminster, 0.6 miles (other settlement)
+2.32 Havering Tidal Sluice (Greater London): Near Rainham, 1.2 miles (other settlement)
+2.33 Torside Reservoir (Derbyshire): Near Crowden, 1.2 miles (hamlet)
+2.34 Cringle Brook Debris Screen (Greater Manchester): Near Fallowfield, 0.6 miles (suburban area)
+2.35 Winster Drive (Merseyside): Near Woodlands, 0.1 miles (suburban area)
+2.36 Brown Howe (Cumbria): Near High Nibthwaite, 0.7 miles (hamlet)
+2.37 Galesyke (Cumbria): Near Nether Wasdale, 0.4 miles (other settlement)
+2.38 Thirlmere Reservoir (Spillway level = 16.55m) (Cumbria): Near Legburthwaite, 0.5 miles (hamlet)
+2.39 Thirlmere (Cumbria): Near Legburthwaite, 0.5 miles (hamlet)
+2.40 Crummock Water (Cumbria): Near Loweswater, 0.7 miles (other settlement)
+2.41 Scalehill Upper Lorton Valley (Cumbria): Near Loweswater, 0.6 miles (other settlement)
+2.42 Grass Dyke (Cumbria): Near Easton, 0.5 miles (hamlet)
+2.43 Kilham's Bridge (Norfolk): Near North Wootton, 1.4 miles (suburban area)
 2.44 Broadway Foot (North Yorkshire): Near Hawnby, 1.3 miles (hamlet)
 2.45 Wholsea Grange (East Riding of Yorkshire): Near Tollingham, 1.1 miles (other settlement)
 2.46 Harwood (Durham): Near Langdon Beck, 0.3 miles (hamlet)
@@ -134,6 +134,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Little Bridge (River Nene): Near Whittlesey, 0.8 mi
 - Nunn Mills Sluice Automation Northampton: Near Chesterton, 1.4 mi
 - Nunn Mills Sluice Automation Northampton: Near Chesterton, 1.4 mi
+- Offord (River Great Ouse): Near Godmanchester, 2.9 mi
 - Orton Sluice (River Nene): Near Peterborough, 1.9 mi
 - Padholme Ps (River Nene): Near Peterborough, 2.3 mi
 - Rings End Sluice (Morton's Leam): Near Ring's End, 0.0 mi
@@ -155,6 +156,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Higham Avenue (Sankey Brook): Near Warrington, 1.4 mi
 - Howty Brook (The Howty): Near Congleton, 0.1 mi
 - Ince PS (Manchester Ship Canal): Near Frodsham, 1.9 mi
+- Ironbridge River Station (River Dee): Near Aldford, 0.4 mi
 - Little Woolden Hall (Glaze Brook): Near Partington, 2.5 mi
 - Liverpool Road (Sankey Brook): Near Warrington, 1.4 mi
 - Marshfield Bridge (Valley Brook): Near Crewe, 1.9 mi
@@ -277,6 +279,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - High Street West (Glossop Brook): Near Glossop, 0.7 mi
 - Hollinsclough (River Dove): Near Earl Sterndale, 1.7 mi; named after Hollinsclough (other settlement)
 - Horsebottoms (Foston Brook): Near Foston, 0.7 mi
+- Izaak Walton (River Dove): Near Thorpe, 0.7 mi
 - Mytham Bridge (River Derwent): Near Shatton, 0.7 mi
 - Ogston Comp (River Amber): Near Clay Cross, 2.3 mi; named after Ogston (hamlet)
 - Perryfoot Farm, Castleton (Little Bull Pit Swallet): Near Chapel-en-le-Frith, 2.8 mi
@@ -303,7 +306,6 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Didworthy (River Avon): Near Aish, 0.8 mi; named after Didworthy (hamlet)
 - Dotton (River Otter): Near Sidmouth, 2.5 mi
 - Duckaller Weir C: Near Dawlish, 2.1 mi
-- Dunnabridge (West Dart River): Near Hexworthy, 1.2 mi
 - Fairmile (River Tale): Near Ottery St Mary, 1.3 mi; named after Fairmile (hamlet)
 - Goosemoor (Back Brook): Near Newton Poppleford, 1.1 mi
 - Greystone Bridge (River Tamar): Near Lawhitton, 1.4 mi
@@ -426,24 +428,30 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Beddingham Ps (Glynde Reach): Near Lewes, 2.2 mi; named after Beddingham (hamlet)
 - Bell Lane Grill (Winterbourne Stream): Near Lewes, 0.5 mi
 - Browns Bridge (Dudwell Tributary Rother): Near Robertsbridge, 0.4 mi
+- Chick Hill (Marsham Sewer): Near Pett, 0.9 mi
 - Coombe Bridge: Near Ninfield, 0.9 mi
 - Crowhurst Weir (River Rother): Near Burwash, 1.1 mi
 - Denton Ps (Newhaven Sewer): Near Newhaven, 0.7 mi; named after Denton (suburban area)
+- Fence Bridge Gate (Langney Sewer): Near Pevensey, 0.2 mi
 - Freshfield Bank: Near East Grinstead, 2.6 mi
 - Goldbridge (River Ouse): Near Uckfield, 2.7 mi
 - Hammerwood Bridge (Ash Bourne): Near Ninfield, 1.8 mi
 - Hendal Bridge (Eridge Stream Tributary Medway): Near Groombridge, 0.7 mi
 - Henley Bridge (Hugletts Stream): Near Bodle Street Green, 1.4 mi
+- Honeycrock Ps (Saltmarsh Sewer): Near Hailsham, 1.6 mi
 - Hundred House Bridge (Royal Military Canal): Near Broad Oak, 1.4 mi
 - Langney (Langney Sewer): Near Eastbourne, 2.5 mi; named after Langney (suburban area)
 - Leabridge: Near Hailsham, 2.3 mi
 - Leabridge (River Bull): Near Hailsham, 2.3 mi
+- Malling Ps (River Ouse): Near Lewes, 0.3 mi
+- Newbridge Ps (Hurst Haven): Near Hailsham, 2.3 mi
 - North Point Ps: Near Rye, 0.7 mi
 - Rickney Ps (Yotham): Near Hailsham, 2.9 mi; named after Rickney (hamlet)
 - Scots Float (River Rother): Near Rye, 2.8 mi
 - Scots Float Sluice (Newknock Channel): Near Rye, 2.8 mi
 - Sheepwash Bridge (Cuckmere & Pevensey Levels): Near Bexhill-on-Sea, 2.3 mi
 - Sherman Bridge (Cuckmere River): Near Milton Street, 0.7 mi
+- Star Ps (Waller's Haven): Near Normans' Bay, 0.4 mi
 - Stonehouse Drive (Hollington Stream): Near Hastings, 1.7 mi
 - Summerford Bridge (River Medway): Near Balls Green, 0.1 mi
 - Tilley Bridge (Nunningham Stream): Near Boreham Street, 0.7 mi
@@ -487,7 +495,6 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Abbeymead Avenue (River Twyver): Near Gloucester, 2.5 mi
 - Arle (River Chelt): Near Cheltenham, 1.4 mi; named after Arle (suburban area)
 - Armscroft Place (Wotton Brook): Near Gloucester, 1.1 mi
-- Bodiam Avenue (Daniels Brook): Near Gloucester, 2.4 mi
 - Bondend Road (River Twyver): Near Upton St Leonards, 0.2 mi
 - Bourton Dickler (River Dikler): Near Little Rissington, 0.7 mi
 - Bourton Windrush (River Windrush): Near Bourton-on-the-Water, 0.4 mi
@@ -495,11 +502,6 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Charlton Kings (River Chelt): Near Cheltenham, 1.4 mi; named after Charlton Kings (suburban area)
 - Cheyney Close (Sud Brook): Near Gloucester, 1.6 mi
 - Clomoney Way (Horsbere Brook): Near Gloucester, 2.1 mi
-- College Road (River Chelt): Near Cheltenham, 0.4 mi
-- Cox's Flume (River Chelt): Near Cheltenham, 1.0 mi
-- Cox's Meadow Storage Area (River Chelt): Near Cheltenham, 0.8 mi
-- Deerhurst (River Severn): Near Tewkesbury, 2.2 mi; named after Deerhurst (hamlet)
-- Deerhurst Flood Plain Level (River Severn): Near Tewkesbury, 2.1 mi; named after Deerhurst (hamlet)
 - Ebley Mill (River Frome (Severn)): Near Stroud, 1.3 mi; named after Ebley (suburban area)
 - Egypt Mill (Nailsworth Stream): Near Nailsworth, 0.2 mi; named after Egypt (suburban area)
 - Field Court Drive (Dimore Brook): Near Hardwicke, 0.2 mi
@@ -518,7 +520,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Moreton (River Evenlode): Near Moreton-in-Marsh, 0.2 mi
 - Mythe Bridge (River Severn): Near Tewkesbury, 0.7 mi
 - Oldbury (Oldbury Naite Rhyne): Near Thornbury, 2.6 mi
-- Sandford Park LVL (Chelt) (River Chelt): Near Cheltenham, 0.6 mi
+- Saintbridge (River Twyver): Near Gloucester, 1.7 mi; named after Saintbridge (suburban area)
 - Shepherd Road (Whaddon Brook): Near Gloucester, 2.2 mi
 - St Johns Lock (River Thames): Near Lechlade-on-Thames, 0.7 mi
 - The Causeway (Dimore Brook): Near Hardwicke, 0.8 mi
@@ -611,7 +613,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Brinksway (River Mersey): Near Stockport, 0.6 mi
 - Broomstairs Bridge (River Tame): Near Hyde, 0.7 mi
 - Canal Road (Timperley Brook): Near Altrincham, 0.9 mi
-- Castle Irwell Basin (River Irwell): Near Manchester, 2.2 mi
+- Castle Irwell Inlet (River Irwell): Near Salford, 1.9 mi
 - Chestnut Road (Worsley Brook): Near Worsley, 0.9 mi
 - Collyhurst Weir (River Irk): Near Manchester, 1.2 mi; named after Collyhurst (suburban area)
 - Cringle Brook Debris Screen (Cringle Brook): Near Fallowfield, 0.6 mi
@@ -622,13 +624,13 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Featherstall Brook: Near Littleborough, 0.5 mi
 - First Avenue (Borsdane Brook): Near Hindley, 0.1 mi
 - Flixton Bridge (River Mersey): Near Irlam, 1.3 mi; named after Flixton (suburban area)
-- Grotton Hollow (Wood Brook): Near Lees, 0.8 mi; named after Grotton (suburban area)
 - Gurney Street (River Medlock): Near Manchester, 1.4 mi
 - Howe Bridge (Atherton Lake Brook): Near Atherton, 1.1 mi; named after Howe Bridge (suburban area)
 - Lavington Avenue Debris Screen (Chorlton Brook): Near Cheadle, 0.3 mi
 - Lincoln Drive (Millingford Brook): Near Ashton-in-Makerfield, 0.6 mi
 - Littleton Road River (River Irwell): Near Salford, 2.0 mi
 - London Road (River Medlock): Near Manchester, 0.7 mi
+- Mauldeth Road (Chorlton Brook): Near Stretford, 2.2 mi
 - Northenden (River Mersey): Near Gatley, 1.3 mi; named after Northenden (suburban area)
 - Northern Moor (Baguley Brook): Near Sale, 1.7 mi; named after Northern Moor (suburban area)
 - Penleach (Pen Leach Brook): Near Leigh, 1.0 mi
@@ -671,7 +673,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Crosslands Drive (River Lavant): Near Havant, 0.5 mi
 - Drove Lane (River Alre): Near New Alresford, 0.9 mi
 - Durngate (River Itchen): Near Winchester, 0.2 mi
-- East Mills Flume (River Avon): Near Fordingbridge, 0.6 mi
+- East Mills Weir (River Avon): Near Fordingbridge, 0.6 mi
 - Eastern Road (Lavant Stream): Near Havant, 0.3 mi
 - Eling (Bartley Water): Near Totton, 0.6 mi; named after Eling (suburban area)
 - Fishlake (Fishlake Stream): Near Romsey, 0.6 mi
@@ -701,10 +703,9 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Plaza Grill (Barge Canal): Near Romsey, 0.4 mi
 - Princes Marsh (River Rother): Near Petersfield, 2.8 mi
 - Pyotts Bridge (River Loddon): Near Basingstoke, 2.0 mi
-- River Whitewater At Holdshot Farm (River Whitewater): Near Hazeley, 0.7 mi
+- River Whitewater at Holdshot Farm (River Whitewater): Near Hazeley, 0.7 mi
 - Rivermead (River Test): Near Romsey, 0.2 mi
 - Riverside Park (River Itchen): Near Eastleigh, 2.4 mi
-- Salterns: Near Portsmouth, 2.4 mi
 - Sewards Bridge (Cheriton Stream): Near New Alresford, 0.9 mi
 - Shirley Pond (Tanners Brook): Near Southampton, 2.1 mi; named after Shirley (suburban area)
 - St Bedes (River Swift): Near Winchester, 0.3 mi
@@ -742,7 +743,6 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Gadebridge Park (River Gade): Near Hemel Hempstead, 0.4 mi; named after Gadebridge (suburban area)
 - Mardock (River Ash): Near Ware, 2.3 mi
 - Mimmshall Brook: Near Potters Bar, 1.3 mi
-- Moor Lane (River Colne): Near Rickmansworth, 1.1 mi
 - Panshanger (River Mimram): Near Welwyn Garden City, 2.8 mi; named after Panshanger (suburban area)
 - Pishiobury Brook: Near Sawbridgeworth, 1.4 mi
 - Rye Meads Effluent at Rye Meads: Near Hoddesdon, 1.4 mi
@@ -767,8 +767,10 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 
 - Allington Lock (River Medway): Near Maidstone, 1.6 mi; named after Allington (suburban area)
 - Allington Marina (River Medway): Near Maidstone, 1.3 mi; named after Allington (suburban area)
+- Ash Level Ps (Richborough Stream): Near East Stourmouth, 0.6 mi
 - Aylesford Stream (Old Mill Stream): Near Ashford, 1.1 mi
 - Black Bull Road (Pent Stream): Near Folkestone, 0.3 mi
+- Black Sluice Ps (The New Cut): Near Sandwich, 0.8 mi
 - Branbridges (River Medway): Near Paddock Wood, 1.8 mi
 - Brown Mill (Great Stour): Near Hothfield, 0.8 mi
 - Butterfly Ps (Goshall Stream): Near Sandwich, 1.0 mi
@@ -776,11 +778,13 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Chart Leacon (Great Stour): Near Ashford, 1.1 mi
 - Cheveney Gate (River Beult): Near Benover, 0.5 mi
 - Colliers Land Bridge (River Medway): Near Fordcombe, 0.7 mi
+- Cooper Street PS (Goshall Stream): Near Sandwich, 1.6 mi; named after Cooper Street (hamlet)
 - Crabble Mill (River Dour): Near Dover, 1.2 mi; named after Crabble (suburban area)
 - Darman Bridge (River Teise): Near Paddock Wood, 1.6 mi
 - Glenfield Gate Upstream Level (Royal Military Canal): Near Bilsington, 0.5 mi
 - Grasmere Road (Swalecliffe Brook): Near Whitstable, 1.6 mi
 - Greatstone (New Romney Sewage Arm): Near New Romney, 1.3 mi
+- Hacklinge Ps (South Stream): Near Deal, 2.2 mi; named after Hacklinge (hamlet)
 - Hartlake (River Medway): Near Tonbridge, 2.6 mi
 - Hilden Brook (River Medway): Near Tonbridge, 0.8 mi
 - Horton weir (Great Stour): Near Canterbury, 2.6 mi
@@ -789,6 +793,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Oak Weir Telemetry (River Medway): Near Tonbridge, 2.7 mi
 - Park Farm (River Darent): Near Westerham, 1.2 mi
 - Pent Firestation (Pent Stream): Near Folkestone, 0.4 mi
+- Polders Ps (North Poulders Stream): Near Sandwich, 0.7 mi
 - Postling Road: Near Folkestone, 1.6 mi
 - Ruckinge Dyke: Near Hythe, 1.7 mi
 - Scraps Gate (Scrapsgate Drain): Near Minster, 1.1 mi
@@ -826,7 +831,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Harrison Street (River Blakewater): Near Blackburn, 0.5 mi
 - Henthorn (River Ribble): Near Clitheroe, 2.4 mi
 - High River Keer (River Keer): Near Carnforth, 1.7 mi
-- Hill End Lane (River Irwell): Near Rawtenstall, 0.7 mi
+- Hill End Lane (River Irwell): Near Rawtenstall, 0.2 mi
 - Hodder Place (River Hodder): Near Clitheroe, 2.9 mi
 - Holt Mill Bridge (River Irwell): Near Rawtenstall, 1.3 mi
 - Kirkland Bridge (River Wyre): Near Garstang, 1.5 mi
@@ -873,6 +878,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Oadby (Wash Brook): Near Stoughton, 1.3 mi; named after Oadby (other settlement)
 - Pillings GATE (River Soar): Near Loughborough, 2.1 mi
 - Pillings Lock (River Soar): Near Loughborough, 2.0 mi
+- Quorn, Memorial Gardens (Quorn Brook): Near Loughborough, 2.6 mi
 - Scalford Dam (Scalford Brook): Near Melton Mowbray, 0.9 mi
 - South Wigston (River Sence): Near Blaby, 1.2 mi; named after South Wigston (suburban area)
 - Spinney Hill Park (Evington Brook): Near Leicester, 1.2 mi
@@ -924,7 +930,6 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Rainfall station (River Till): Near Upton, 0.5 mi
 - Saltersford (River Witham): Near Grantham, 1.6 mi
 - Sand Syke Ps Witham Washlands (River Brant): Near Bassingham, 1.9 mi
-- Scabcroft Weir upstream (West Drain): Near Winterton, 2.5 mi
 - Shearmans Wath (River Bain): Near Horncastle, 1.6 mi
 - Shillingthorpe (West Glen River): Near Greatford, 0.9 mi
 - Slea Tilting Gate (River Slea): Near Sleaford, 0.1 mi
@@ -955,6 +960,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Abbey Heath (River Little Ouse): Near Thetford, 1.5 mi
 - Billingford (River Waveney): Near Oakley, 0.7 mi; named after Billingford (hamlet)
 - Bodney Bridge (River Wissey): Near Hilborough, 1.1 mi; named after Bodney (hamlet)
+- Kilham's Bridge (River Wallington): Near North Wootton, 1.4 mi
 - Knettishall (River Little Ouse): Near Coney Weston, 1.8 mi; named after Knettishall (hamlet)
 - Little Ouse (River Little Ouse): Near Hockwold cum Wilton, 0.7 mi
 - Melford (River Thet): Near Thetford, 0.5 mi
@@ -1040,7 +1046,6 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Harrowden (River Ise): Near Burton Latimer, 2.0 mi
 - Lilford (River Nene): Near Oundle, 2.8 mi; named after Lilford (hamlet)
 - Nene Valley (River Nene): Near Northampton, 2.4 mi
-- Slade Brook (River Ise): Near Kettering, 1.6 mi
 - South Bridge (River Nene): Near Northampton, 0.5 mi
 - St Andrews Bypass (River Nene): Near Northampton, 0.9 mi
 - St Andrews Mill (River Nene): Near Northampton, 0.7 mi
@@ -1073,6 +1078,8 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 
 ### 3.32 Not in England
 
+- Bangor On Dee River Station (River Dee): Near Bangor-on-Dee, 0.2 mi
+- Bowling Bank River Station (River Clywedog): Near Cross Lanes, 1.5 mi; named after Bowling Bank (hamlet)
 - Bryntail River Station (Afon Clywedog): Near Llanidloes, 3.0 mi
 - Munlyn River Station (River Severn): Near Montgomery, 2.9 mi
 
@@ -1112,6 +1119,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Huscote FAS (River Cherwell): Near Banbury, 1.4 mi
 - Iffley Lock (River Thames): Near Oxford, 1.7 mi; named after Iffley (suburban area)
 - Kings Lock (River Thames): Near Kidlington, 2.4 mi
+- Kings Mill (River Cherwell): Near Oxford, 0.9 mi
 - Langford Village (Langford Brook): Near Bicester, 0.7 mi; named after Langford Village (suburban area)
 - Lower Arncott (River Ray): Near Bicester, 2.8 mi; named after Lower Arncott (hamlet)
 - Minns Estate (Seacourt Stream): Near Oxford, 1.4 mi
@@ -1357,11 +1365,14 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Beeding Bridge (River Adur): Near Steyning, 1.1 mi
 - Builder Centre Grill (Scrase Stream): Near Haywards Heath, 0.9 mi
 - Chessbridge (Cutlers Brook): Near Henfield, 0.8 mi
+- Church Farm Pit (Lavant Flood Relief Channel): Near Chichester, 1.6 mi
 - Drungewick (River Lox): Near Tisman's Common, 1.3 mi
+- Ferry Ps (Broad Rife): Near Selsey, 1.9 mi
 - Freshfield Bridge (River Ouse): Near Scaynes Hill, 1.3 mi
 - Gatwick Airport (River Mole): Near Crawley, 2.2 mi
 - Gatwick Link (Gatwick Stream): Near Horley, 0.8 mi
 - Graylingwell (River Lavant): Near Chichester, 1.2 mi
+- Greatham Bridge (River Arun): Near Coldwaltham, 0.6 mi; named after Greatham (hamlet)
 - Halfway Bridge (River Lod): Near Midhurst, 2.9 mi; named after Halfway Bridge (hamlet)
 - Hardham (River Rother): Near Stopham, 0.9 mi; named after Hardham (hamlet)
 - Ifield (Ifield Brook): Near Crawley, 1.5 mi; named after Ifield (suburban area)
@@ -1398,6 +1409,7 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Gipton South Parkway (Wyke Beck): Near Leeds, 3.0 mi; named after Gipton (suburban area)
 - Halton (Wyke Beck): Near Leeds, 2.9 mi; named after Halton (suburban area)
 - Heaton Lodge (River Calder): Near Mirfield, 1.5 mi
+- Honley Mag Dale (River Holme): Near Huddersfield, 2.3 mi; named after Mag Dale (suburban area)
 - ICI Colne (River Colne): Near Huddersfield, 1.9 mi
 - Kirkstall Abbey (River Aire): Near Leeds, 2.6 mi; named after Kirkstall (suburban area)
 - Ledgard Bridge (River Calder): Near Mirfield, 0.2 mi
@@ -1411,7 +1423,6 @@ Rule (John, November 3rd 2026): a town or city within 3 miles; else a village wi
 - Portsmouth Lennox Road (River Calder): Near Todmorden, 2.6 mi; named after Portsmouth (suburban area)
 - Queen's Mill (River Holme): Near Huddersfield, 0.4 mi
 - Saltaire (River Aire): Near Shipley, 0.6 mi
-- Stanks Screen (Cock Beck): Near Garforth, 2.6 mi; named after Stanks (suburban area)
 - Stockbridge (River Aire): Near Keighley, 0.9 mi; named after Stockbridge (suburban area)
 - Walsden (Walsden Water): Near Todmorden, 1.6 mi; named after Walsden (suburban area)
 - Went Bridge (River Went): Near Wentbridge, 0.0 mi

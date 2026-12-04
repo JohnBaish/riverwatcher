@@ -323,11 +323,14 @@ eq('combination: none without its list', areaGauges(area, 'combination').length,
   ])
   {
     const gs = [{ ref: 'a', county: 'Surrey' }, { ref: 'b', county: 'Surrey' }, { ref: 'c', county: 'Surrey' }, { ref: 'd', county: 'Bucks' }, { ref: 'e', county: 'Bucks' }, { ref: 'f', county: 'Dorset' }, { ref: 'x', county: 'Oxon' }, { ref: 'y', county: 'Oxon' }]
-    const cn = { a: 'Guildford', b: 'Waverley', c: 'Elmbridge', d: 'Bucks', e: 'Bucks', f: 'Dorset', x: 'Waverley' }
-    const pc = { a: 'Godalming', b: 'Godalming', c: 'Esher', d: 'Aylesbury', e: 'Wycombe', f: 'West Dorset', x: 'Henley' }
+    const cn = { a: 'Guildford', b: 'Waverley', c: 'Elmbridge', d: 'Bucks', e: 'Bucks', f: 'Dorset', x: 'Waverley', y: 'Cherwell' }
+    const pc = { a: 'Godalming', b: 'Godalming', c: 'Esher', d: 'Aylesbury', e: 'Wycombe', f: 'West Dorset', x: 'Henley', y: 'Banbury' }
     const def = { name: 'T', counties: ['Dorset'], councils: ['Guildford', 'Waverley'], constituencies: ['Aylesbury'], about: '', floodOrder: [] }
     eq('part counties: the line for each, whole counties none, a stray gauge adds no name', partCounties(def, ['a', 'b', 'd', 'f', 'x'], gs, cn, pc),
       { Surrey: 'Only Guildford and Waverley are in this combined area.', Bucks: 'Only the Aylesbury constituency is in this combined area.', Oxon: 'Only part of Oxon is in this combined area.' })
+    // A gauge not yet given a council (new on December 4th 2026: Bucklebury) doesn't make its county "part".
+    const { y: _y, ...cnNoY } = cn
+    eq('part counties: a gauge with no council yet is not counted as outside', partCounties(def, ['a', 'b', 'd', 'f', 'x'], gs, cnNoY, pc).Oxon, undefined)
   }
   // A stored day spoilt by one faulty reading is mended when the page is built (December 1st 2026).
   {
@@ -387,6 +390,16 @@ if (existsSync(new URL('gauges.json', dataDir))) {
   eq('CA12: the Greta joins the Derwent above Portinscale', ca12.find((gr) => gr.name === 'River Greta')?.joins, 'Joins the Derwent above Portinscale.')
   eq('CA12: Derwentwater has its own card', ca12.some((gr) => gr.name === 'Derwentwater'), true)
   eq('TR21: no gauges within 10 miles', view('TR21').length, 0)
+  // Every gauge has its council and constituency, so none is missing from a combined area (December 4th 2026).
+  {
+    const cn = JSON.parse(readFileSync(new URL('gauge-councils.json', dataDir), 'utf8')).gauges as Record<string, string>
+    const pc = JSON.parse(readFileSync(new URL('gauge-constituencies.json', dataDir), 'utf8')).gauges as Record<string, string>
+    const all = (JSON.parse(readFileSync(new URL('gauges.json', dataDir), 'utf8')).gauges as { ref: string; name: string }[])
+    eq('every gauge has a council and constituency (if not: npm run councils, npm run constituencies)', all.filter((g) => !cn[g.ref] || !pc[g.ref]).map((g) => g.name), [])
+    const berks = p.meta.combinations.find((c) => c.name === 'Berks, N Hants, S Oxon')
+    eq('Berks, N Hants, S Oxon: Berkshire is whole', berks?.parts.Berkshire, undefined)
+    eq('Berks, N Hants, S Oxon: Bucklebury is in it', berks?.refs.includes('2149aTH'), true)
+  }
   // Every sentence the page can make for every postcode district: none says "undefined",
   // "null" or "NaN", or is empty.
   let bad = 0
